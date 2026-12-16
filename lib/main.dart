@@ -394,6 +394,7 @@ class BhojanaDashboardScreen extends StatefulWidget {
 
 class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   bool _showWebsiteLanding = true; // Default to public website view so visitors see the landing page first
+  late String _currentRole;
   int _activeNav = 0; // 0: Live Feed / Radar, 1: Active Handoffs, 2: Leaderboard & Rewards, 3: Impact Ledger, 4: Verified Receivers, 5: Trust & Safety
   int _leaderboardTabIndex = 0; // 0: Top Donors, 1: Top Receivers & Citizens
   int _userKarmaBalance = 1240; // Bhojana Karma Credits Balance
@@ -401,6 +402,54 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   String _selectedDistrict = 'All Kerala';
   double _maxDistanceFilter = 10.0; // Proximity Radar: 3km, 5km, 10km, 25km (All)
   String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _currentRole = widget.activeRole;
+  }
+
+  @override
+  void didUpdateWidget(covariant BhojanaDashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeRole != widget.activeRole) {
+      _currentRole = widget.activeRole;
+    }
+  }
+
+  void _switchRole(String newRole) {
+    setState(() {
+      _currentRole = newRole;
+    });
+    widget.onToggleRole(newRole);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              newRole == 'Donor' ? Icons.restaurant : Icons.groups,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                newRole == 'Donor'
+                    ? 'Switched to Commercial Donor Portal (Kitchen Lead)'
+                    : 'Switched to Community Receiver Portal (Citizen & Volunteer)',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: newRole == 'Donor' ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
   void _openDonationForm({required bool isEvent}) {
     Navigator.push(
@@ -503,8 +552,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       width: 255,
       color: BhojanaColors.darkSidebar,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
           // Bhojana Logo Header
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -531,7 +584,9 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      const Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 5,
                         children: [
                           Text(
                             'Bhojana',
@@ -542,7 +597,6 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                               letterSpacing: -0.5,
                             ),
                           ),
-                          SizedBox(width: 5),
                           Text(
                             'ഭോജന',
                             style: TextStyle(
@@ -557,6 +611,24 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                         widget.isMalayalam ? 'സമൃദ്ധി പങ്കുവെക്കാം' : 'Bridging Abundance',
                         style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
                         overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF3A2418),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: BhojanaColors.terracotta.withValues(alpha: 0.55)),
+                        ),
+                        child: const Text(
+                          'PROTOTYPE · SAMPLE DATA',
+                          style: TextStyle(
+                            color: Color(0xFFFCA5A5),
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -607,7 +679,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             ),
           ),
 
-          const Spacer(),
+                ],
+              ),
+            ),
+          ),
 
           // Quick Surplus Post CTA
           Padding(
@@ -628,11 +703,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     ),
                   ],
                 ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: const Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
                     Icon(Icons.add_circle_outline, color: Colors.white, size: 18),
-                    SizedBox(width: 8),
                     Text(
                       'Post Surplus (30s)',
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
@@ -643,50 +719,81 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             ),
           ),
 
-          // Active Role Indicator Footer
-          Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E241E),
+          // Active Role Indicator Footer (Whole tile clickable with clear switch affordance)
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _switchRole(_currentRole == 'Donor' ? 'Community Receiver' : 'Donor'),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF2E382E)),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: BhojanaColors.elayilaGreen,
-                  child: Icon(
-                    widget.activeRole == 'Donor' ? Icons.restaurant : Icons.groups,
-                    size: 16,
-                    color: Colors.white,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E241E),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _currentRole == 'Donor'
+                        ? BhojanaColors.terracotta.withValues(alpha: 0.6)
+                        : BhojanaColors.elayilaGreen.withValues(alpha: 0.6),
+                    width: 1.5,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('ACTIVE PORTAL', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 9, letterSpacing: 0.5)),
-                      Text(
-                        widget.activeRole,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
-                        overflow: TextOverflow.ellipsis,
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: _currentRole == 'Donor' ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+                      child: Icon(
+                        _currentRole == 'Donor' ? Icons.restaurant : Icons.groups,
+                        size: 17,
+                        color: Colors.white,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 5,
+                            runSpacing: 2,
+                            children: [
+                              Text(
+                                _currentRole == 'Donor' ? 'DONOR PORTAL' : 'RECEIVER PORTAL',
+                                style: TextStyle(
+                                  color: _currentRole == 'Donor' ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC),
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: Colors.white12,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Text(
+                                  'TAP TO SWITCH',
+                                  style: TextStyle(color: Colors.white70, fontSize: 7, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _currentRole == 'Donor' ? 'Commercial Kitchen Lead' : 'Citizen & Community Receiver',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.swap_horiz, color: Colors.white70, size: 20),
+                  ],
                 ),
-                InkWell(
-                  onTap: () {
-                    widget.onToggleRole(widget.activeRole == 'Donor' ? 'Community Receiver' : 'Donor');
-                  },
-                  child: const Tooltip(
-                    message: 'Switch Role',
-                    child: Icon(Icons.swap_horiz, color: Color(0xFF9CA3AF), size: 18),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -763,8 +870,13 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: BhojanaColors.sand)),
       ),
-      child: Row(
-        children: [
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 1150;
+          final iconOnly = constraints.maxWidth < 720;
+          final hideViewSwitcher = constraints.maxWidth < 480;
+          return Row(
+            children: [
           if (showMenuButton) ...[
             Builder(
               builder: (ctx) => IconButton(
@@ -800,6 +912,80 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           const SizedBox(width: 12),
 
           // View Switcher Pill: [Website | App Portal]
+          if (!hideViewSwitcher) ...[
+            Tooltip(
+              message: 'Switch between public website and app portal',
+              child: Container(
+                decoration: BoxDecoration(
+                  color: BhojanaColors.cream,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: BhojanaColors.sand),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    InkWell(
+                      onTap: () => setState(() => _showWebsiteLanding = true),
+                      borderRadius: BorderRadius.circular(9),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: _showWebsiteLanding ? BhojanaColors.terracotta : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.public, size: 14, color: _showWebsiteLanding ? Colors.white : BhojanaColors.charcoal),
+                            if (!iconOnly) ...[
+                              const SizedBox(width: 5),
+                              Text(
+                                'Website',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: _showWebsiteLanding ? Colors.white : BhojanaColors.charcoal,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => setState(() => _showWebsiteLanding = false),
+                      borderRadius: BorderRadius.circular(9),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: !_showWebsiteLanding ? BhojanaColors.elayilaGreen : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.dashboard_customize, size: 14, color: !_showWebsiteLanding ? Colors.white : BhojanaColors.charcoal),
+                            if (!iconOnly) ...[
+                              const SizedBox(width: 5),
+                              Text(
+                                'App Portal',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: !_showWebsiteLanding ? Colors.white : BhojanaColors.charcoal,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+
+          // Role Switcher Pill: [ 👨‍🍳 Donor | 🤝 Receiver ]
           Container(
             decoration: BoxDecoration(
               color: BhojanaColors.cream,
@@ -810,51 +996,65 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 InkWell(
-                  onTap: () => setState(() => _showWebsiteLanding = true),
+                  onTap: () => _switchRole('Donor'),
                   borderRadius: BorderRadius.circular(9),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: _showWebsiteLanding ? BhojanaColors.terracotta : Colors.transparent,
+                      color: _currentRole == 'Donor' ? BhojanaColors.terracotta : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.public, size: 14, color: _showWebsiteLanding ? Colors.white : BhojanaColors.charcoal),
-                        const SizedBox(width: 5),
-                        Text(
-                          'Website',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: _showWebsiteLanding ? Colors.white : BhojanaColors.charcoal,
-                          ),
+                        Icon(
+                          Icons.restaurant,
+                          size: 14,
+                          color: _currentRole == 'Donor' ? Colors.white : BhojanaColors.charcoal,
                         ),
+                        if (!iconOnly) ...[
+                          const SizedBox(width: 5),
+                          Text(
+                            'Donor',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: _currentRole == 'Donor' ? Colors.white : BhojanaColors.charcoal,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ),
                 InkWell(
-                  onTap: () => setState(() => _showWebsiteLanding = false),
+                  onTap: () => _switchRole('Community Receiver'),
                   borderRadius: BorderRadius.circular(9),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: !_showWebsiteLanding ? BhojanaColors.elayilaGreen : Colors.transparent,
+                      color: _currentRole == 'Community Receiver' ? BhojanaColors.elayilaGreen : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.dashboard_customize, size: 14, color: !_showWebsiteLanding ? Colors.white : BhojanaColors.charcoal),
-                        const SizedBox(width: 5),
-                        Text(
-                          'App Portal',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: !_showWebsiteLanding ? Colors.white : BhojanaColors.charcoal,
-                          ),
+                        Icon(
+                          Icons.groups,
+                          size: 14,
+                          color: _currentRole == 'Community Receiver' ? Colors.white : BhojanaColors.charcoal,
                         ),
+                        if (!iconOnly) ...[
+                          const SizedBox(width: 5),
+                          Text(
+                            'Receiver',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: _currentRole == 'Community Receiver' ? Colors.white : BhojanaColors.charcoal,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -865,40 +1065,49 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           const SizedBox(width: 10),
 
           // LSG & FSSAI Direct Self-Pickup Trust Pill
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: BhojanaColors.elayilaGreen.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: BhojanaColors.elayilaGreen.withValues(alpha: 0.3)),
+          if (!compact) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: BhojanaColors.elayilaGreen.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: BhojanaColors.elayilaGreen.withValues(alpha: 0.3)),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.shield_outlined, color: BhojanaColors.elayilaGreen, size: 14),
+                  SizedBox(width: 6),
+                  Text(
+                    'Safety workflow (demo)',
+                    style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
             ),
-            child: const Row(
-              children: [
-                Icon(Icons.shield_outlined, color: BhojanaColors.elayilaGreen, size: 14),
-                SizedBox(width: 6),
-                Text(
-                  'FSSAI & LSG Compliant',
-                  style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 11, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
+            const SizedBox(width: 10),
+          ],
 
           // Bilingual Toggle
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: BhojanaColors.sand),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          if (iconOnly)
+            IconButton(
+              tooltip: 'Toggle language (partial demo translation)',
+              icon: const Icon(Icons.translate, size: 18, color: BhojanaColors.charcoal),
+              onPressed: widget.onToggleLanguage,
+            )
+          else
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: BhojanaColors.sand),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              ),
+              icon: const Icon(Icons.translate, size: 15, color: BhojanaColors.charcoal),
+              label: Text(
+                widget.isMalayalam ? 'Eng' : 'മലയാളം',
+                style: const TextStyle(color: BhojanaColors.charcoal, fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              onPressed: widget.onToggleLanguage,
             ),
-            icon: const Icon(Icons.translate, size: 15, color: BhojanaColors.charcoal),
-            label: Text(
-              widget.isMalayalam ? 'Eng' : 'മലയാളം',
-              style: const TextStyle(color: BhojanaColors.charcoal, fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            onPressed: widget.onToggleLanguage,
-          ),
           const SizedBox(width: 10),
 
           // Profile Avatar Icon
@@ -915,7 +1124,9 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             ),
             onPressed: _openProfile,
           ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -1016,48 +1227,60 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   // MODERN BHOJANA FEED HEADER
   // ------------------------------------------
   Widget _buildModernFeedHeader() {
+    final isDonor = _currentRole == 'Donor';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: BhojanaColors.sand),
+        border: Border.all(
+          color: isDonor ? BhojanaColors.terracotta.withValues(alpha: 0.4) : BhojanaColors.sand,
+          width: isDonor ? 1.5 : 1.0,
+        ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    const Text(
-                      'Bhojana (ഭോജന)',
-                      style: TextStyle(
+                    Text(
+                      isDonor ? '👨‍🍳 Donor Kitchen Dispatch' : '🤝 Citizen Surplus Radar',
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                         color: BhojanaColors.charcoal,
                         letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
+                        color: isDonor
+                            ? BhojanaColors.terracotta.withValues(alpha: 0.12)
+                            : const Color(0xFFECFDF5),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                        border: Border.all(
+                          color: isDonor
+                              ? BhojanaColors.terracotta.withValues(alpha: 0.3)
+                              : const Color(0xFFA7F3D0),
+                        ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.circle, color: BhojanaColors.elayilaGreen, size: 7),
-                          SizedBox(width: 4),
+                          Icon(
+                            Icons.circle,
+                            color: isDonor ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+                            size: 7,
+                          ),
+                          const SizedBox(width: 4),
                           Text(
-                            'Live Radar',
+                            isDonor ? 'Commercial Station' : 'Live Community Radar',
                             style: TextStyle(
-                              color: BhojanaColors.elayilaGreen,
+                              color: isDonor ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1069,38 +1292,62 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  widget.isMalayalam
-                      ? 'സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം • നേരിട്ടുള്ള ഭക്ഷണ ഏകോപനം'
-                      : 'Decentralized Coordination • Direct Peer Self-Pickup',
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                  isDonor
+                      ? (widget.isMalayalam
+                          ? 'ഭക്ഷണ പാഴാക്കൽ തടയാം • അടുക്കളയിൽ നിന്നുള്ള മിച്ച ഭക്ഷണം ലിസ്റ്റ് ചെയ്യൂ'
+                          : 'Zero Food Waste Dispatch • Verify Arriving Receivers with Handover PIN')
+                      : (widget.isMalayalam
+                          ? 'സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം • നേരിട്ടുള്ള ഭക്ഷണ ഏകോപനം'
+                          : 'Decentralized Coordination • Direct Peer Self-Pickup • 1,240 Karma Credits Available'),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+            ),
+          const SizedBox(height: 12),
+          if (isDonor)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: BhojanaColors.terracotta,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.flash_on, size: 15),
+                  label: const Text('+ Post Surplus Batch (30s)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                  onPressed: () => _openDonationForm(isEvent: false),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: BhojanaColors.charcoal,
+                    side: const BorderSide(color: BhojanaColors.sand),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.event_available, size: 15, color: BhojanaColors.elayilaGreen),
+                  label: const Text('Event Booking', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                  onPressed: () => _openDonationForm(isEvent: true),
                 ),
               ],
+            )
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.stars, size: 16, color: Color(0xFFD97706)),
+                  SizedBox(width: 6),
+                  Text('1,240 Karma', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF92400E))),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: BhojanaColors.terracotta,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            icon: const Icon(Icons.flash_on, size: 15),
-            label: const Text('Quick Post', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
-            onPressed: () => _openDonationForm(isEvent: false),
-          ),
-          const SizedBox(width: 6),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: BhojanaColors.charcoal,
-              side: const BorderSide(color: BhojanaColors.sand),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            icon: const Icon(Icons.event_available, size: 15, color: BhojanaColors.elayilaGreen),
-            label: const Text('Event Booking', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
-            onPressed: () => _openDonationForm(isEvent: true),
-          ),
         ],
       ),
     );
@@ -1183,7 +1430,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Divider(height: 1, color: BhojanaColors.sand),
           ),
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 2,
+            runSpacing: 4,
             children: [
               const Icon(Icons.near_me_outlined, size: 14, color: BhojanaColors.terracotta),
               const SizedBox(width: 4),
@@ -1219,7 +1469,6 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   ),
                 );
               }),
-              const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
@@ -1314,10 +1563,16 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Code + Proximity Distance + Status Pill
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
                       Text(
                         item.listingCode,
@@ -1328,7 +1583,6 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                           color: Color(0xFF6B7280),
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
@@ -1435,16 +1689,21 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   color: BhojanaColors.cream,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 5,
+                      runSpacing: 2,
                       children: [
                         const Icon(Icons.alarm, size: 13, color: Color(0xFFD97706)),
-                        const SizedBox(width: 5),
                         Text(
                           item.status == DonationStatus.claimed
-                              ? 'Transit Grace: ${item.countdownMinutesRemaining} mins left'
+                          ? 'Transit Grace: ${item.countdownMinutesRemaining} mins (sample)'
                               : 'Collect by: ${item.pickupDeadline}',
                           style: TextStyle(
                             fontSize: 11,
@@ -1534,10 +1793,16 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1556,7 +1821,6 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
@@ -1654,8 +1918,11 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               const Text(
                 'Direct Coordination Bridge',
@@ -1720,7 +1987,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Calling ${item.donorContactPerson} at ${item.donorPhone}...'),
+                        content: Text('Demo only: would call ${item.donorContactPerson} at ${item.donorPhone} (no call placed).'),
                         backgroundColor: BhojanaColors.terracotta,
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -1741,7 +2008,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Opening WhatsApp channel with ${item.donorOrgName}...'),
+                        content: Text('Demo only: would open WhatsApp with ${item.donorOrgName} (no chat opened).'),
                         backgroundColor: BhojanaColors.elayilaGreen,
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -1848,7 +2115,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '${item.countdownMinutesRemaining} mins left',
+                          '${item.countdownMinutesRemaining} min snapshot',
                           style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -1869,7 +2136,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                         children: [
                           const Text('Dual Verification PIN:', style: TextStyle(fontSize: 10, color: Color(0xFF78350F), fontWeight: FontWeight.w600)),
                           Text(
-                            widget.activeRole == 'Donor' ? 'PIN: #${item.verificationPin}' : 'PIN: Shown upon physical arrival',
+                            _currentRole == 'Donor' ? 'PIN: #${item.verificationPin}' : 'PIN: Shown upon physical arrival',
                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal, letterSpacing: 1.5),
                           ),
                         ],
@@ -1932,21 +2199,115 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           ...item.coordinationSteps.map((step) => _buildCoordinationStepItem(step)),
           const SizedBox(height: 14),
           if (isAvailable) ...[
-            BhojanaHoldToConfirmButton(
-              label: 'Hold to Claim (Lock for 45 Mins)',
-              onConfirmed: () => _showClaimDialog(context, item),
-            ),
-          ] else if (isClaimed) ...[
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: BhojanaColors.elayilaGreen,
-                minimumSize: const Size.fromHeight(44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            if (_currentRole == 'Donor') ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.check_circle_outline, color: BhojanaColors.elayilaGreen, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Your Surplus Batch is Live on Radar',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: BhojanaColors.elayilaGreen),
+                          ),
+                          Text(
+                            'Verification PIN #${item.verificationPin} will activate once a nearby receiver locks in.',
+                            style: const TextStyle(fontSize: 10, color: Color(0xFF4B5563)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: BhojanaColors.terracotta,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      icon: const Icon(Icons.add, size: 14),
+                      label: const Text('Post Another', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      onPressed: () => _openDonationForm(isEvent: false),
+                    ),
+                  ],
+                ),
               ),
-              icon: const Icon(Icons.key, size: 18),
-              label: const Text('Sensory Inspection & PIN Exchange', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              onPressed: () => _showPinVerificationDialog(context, item),
-            ),
+            ] else ...[
+              BhojanaHoldToConfirmButton(
+                label: 'Hold to Claim (Lock for 45 Mins)',
+                onConfirmed: () => _showClaimDialog(context, item),
+              ),
+            ],
+          ] else if (isClaimed) ...[
+            if (_currentRole == 'Donor') ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFBEB),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFDE68A)),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.verified_user, color: Color(0xFFD97706), size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Release Token: PIN #${item.verificationPin}',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF92400E)),
+                              ),
+                              const Text(
+                                'Give this 4-digit PIN to the receiver after sensory inspection to confirm handover.',
+                                style: TextStyle(fontSize: 10.5, color: Color(0xFF78350F)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: BhojanaColors.elayilaGreen,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        icon: const Icon(Icons.check, size: 16),
+                        label: const Text('Complete Handover & Seal Exchange', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        onPressed: () => _showPinVerificationDialog(context, item),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: BhojanaColors.elayilaGreen,
+                  minimumSize: const Size.fromHeight(44),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.key, size: 18),
+                label: const Text('Sensory Inspection & Enter PIN', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                onPressed: () => _showPinVerificationDialog(context, item),
+              ),
+            ],
           ],
         ],
       ),
@@ -2118,7 +2479,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   backgroundColor: BhojanaColors.elayilaGreen,
-                  content: Text('Claim Locked! 45-min transit timer active. +50 Bhojana Karma credits pending verified completion.'),
+                  content: Text('Demo claim locked. 45-min timer snapshot set; +50 Karma credits pending simulated handover.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -2135,6 +2496,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
     bool smellChecked = true;
     bool textureChecked = true;
     bool tempChecked = true;
+    String? pinError;
 
     showDialog(
       context: context,
@@ -2173,14 +2535,23 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 const SizedBox(height: 12),
                 const Divider(),
                 const SizedBox(height: 8),
-                const Text('Step 2: Input 4-Digit Handover Token', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal)),
+                const Text('Step 2: Input 4-Digit Handover Token (Demo)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal)),
                 const SizedBox(height: 6),
-                Text('Donor generated token: #${item.verificationPin} (Recipient inputs below to seal exchange):', style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+                Text(
+                  'Demo donor token: #${item.verificationPin}\n'
+                  'Shown only for this walkthrough — a production build would deliver it to the donor separately.',
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: pinCtrl,
                   keyboardType: TextInputType.number,
                   maxLength: 4,
+                  onChanged: (_) {
+                    if (pinError != null) {
+                      setDialogState(() => pinError = null);
+                    }
+                  },
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8),
                   decoration: InputDecoration(
@@ -2189,6 +2560,22 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
+                if (pinError != null) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.error_outline, size: 15, color: Color(0xFFB91C1C)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          pinError!,
+                          style: const TextStyle(fontSize: 11.5, color: Color(0xFFB91C1C), fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -2197,32 +2584,31 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: BhojanaColors.elayilaGreen),
               onPressed: () {
-                if (pinCtrl.text.trim() == item.verificationPin || pinCtrl.text.trim().isEmpty) {
-                  widget.onCompleteHandover(item.id);
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      backgroundColor: BhojanaColors.elayilaGreen,
-                      content: Text('PIN Handshake Authenticated! Logged to Kerala Impact Ledger.'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: Colors.red.shade700,
-                      content: Text('Incorrect PIN! Please enter #${item.verificationPin} provided by donor.'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
+                final enteredPin = pinCtrl.text.trim();
+                if (!RegExp(r'^\d{4}$').hasMatch(enteredPin)) {
+                  setDialogState(() => pinError = 'Enter the 4-digit handover token.');
+                  return;
                 }
+                if (enteredPin != item.verificationPin) {
+                  setDialogState(() => pinError = 'That token does not match this batch. Check with the donor and try again.');
+                  return;
+                }
+                widget.onCompleteHandover(item.id);
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    backgroundColor: BhojanaColors.elayilaGreen,
+                    content: Text('PIN handshake authenticated (demo). Handover recorded for this session only.'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
               },
               child: const Text('Authenticate Handover'),
             ),
           ],
         ),
       ),
-    );
+    ).whenComplete(pinCtrl.dispose);
   }
 
   void _showAssignDriverDialog(BuildContext context, DonationListing item) {
@@ -2337,7 +2723,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                             color: const Color(0xFFFEF3C7),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Text('Timer: ${item.countdownMinutesRemaining} mins left', style: const TextStyle(color: Color(0xFFD97706), fontWeight: FontWeight.bold, fontSize: 11)),
+                          child: Text('Timer: ${item.countdownMinutesRemaining} min snapshot', style: const TextStyle(color: Color(0xFFD97706), fontWeight: FontWeight.bold, fontSize: 11)),
                         ),
                       ],
                     ),
@@ -2354,7 +2740,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                           icon: const Icon(Icons.phone, size: 14),
                           label: Text('Call (${item.donorPhone})'),
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Calling ${item.donorPhone}...')));
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Demo only: would call ${item.donorPhone} (no call placed).')));
                           },
                         ),
                         const SizedBox(width: 10),
@@ -3355,7 +3741,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                         icon: const Icon(Icons.phone, size: 14),
                         label: const Text('Call', style: TextStyle(fontSize: 11)),
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Calling ${receiver['coordinator']}...')));
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Demo only: would call ${receiver['coordinator']} (no call placed).')));
                         },
                       ),
                       const SizedBox(height: 6),
@@ -3364,7 +3750,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                         icon: const Icon(Icons.chat, size: 14, color: BhojanaColors.elayilaGreen),
                         label: const Text('WhatsApp', style: TextStyle(fontSize: 11, color: BhojanaColors.elayilaGreen)),
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening WhatsApp with ${receiver['name']}...')));
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Demo only: would open WhatsApp with ${receiver['name']} (no chat opened).')));
                         },
                       ),
                     ],
@@ -3400,7 +3786,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: BhojanaColors.sand),
+            border: Border.all(
+              color: _currentRole == 'Donor'
+                  ? BhojanaColors.terracotta.withValues(alpha: 0.4)
+                  : BhojanaColors.sand,
+              width: _currentRole == 'Donor' ? 1.5 : 1.0,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3409,33 +3800,49 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: BhojanaColors.elayilaGreen,
-                    child: const Icon(Icons.shield, color: Colors.white, size: 30),
+                    backgroundColor: _currentRole == 'Donor' ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+                    child: Icon(
+                      _currentRole == 'Donor' ? Icons.restaurant : Icons.shield,
+                      color: Colors.white,
+                      size: 30,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Aashraya Care Shelter & Orphanage',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                        Text(
+                          _currentRole == 'Donor'
+                              ? 'Grand Hyatt Kitchens & Banquets'
+                              : 'Aashraya Care Shelter & Orphanage',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Verified Grassroots Institution • Kakkanad, Ernakulam',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                        Text(
+                          _currentRole == 'Donor'
+                              ? 'Commercial Kitchen Lead • Bolgatty Island, Ernakulam'
+                              : 'Verified Grassroots Institution • Kakkanad, Ernakulam',
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                         ),
                         const SizedBox(height: 4),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFECFDF5),
+                            color: _currentRole == 'Donor'
+                                ? BhojanaColors.terracotta.withValues(alpha: 0.12)
+                                : const Color(0xFFECFDF5),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
-                            'NGO Darpan #KL-EKM-2023-8821 • Ward Endorsed',
-                            style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 10, fontWeight: FontWeight.bold),
+                          child: Text(
+                            _currentRole == 'Donor'
+                                ? 'FSSAI Central Lic #11322007000142 • FSSAI Green Seal Certified'
+                                : 'NGO Darpan #KL-EKM-2023-8821 • Ward Endorsed',
+                            style: TextStyle(
+                              color: _currentRole == 'Donor' ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -3456,8 +3863,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       ButtonSegment(value: 'Donor', label: Text('Donor Portal')),
                       ButtonSegment(value: 'Community Receiver', label: Text('Community Receiver')),
                     ],
-                    selected: {widget.activeRole},
-                    onSelectionChanged: (val) => widget.onToggleRole(val.first),
+                    selected: {_currentRole},
+                    onSelectionChanged: (val) => _switchRole(val.first),
                   ),
                 ],
               ),
@@ -3614,6 +4021,25 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             spacing: 10,
             runSpacing: 8,
             children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.45)),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.science_outlined, size: 13, color: Color(0xFFB45309)),
+                    SizedBox(width: 5),
+                    Text(
+                      'Prototype demo · sample data',
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                    ),
+                  ],
+                ),
+              ),
               if (isDesktop) ...[
                 _websiteNavLink('Live Radar', () {
                   setState(() {
@@ -3680,6 +4106,72 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                             Text(
                               'App Portal',
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Role Switcher Pill [ 👨‍🍳 Donor | 🤝 Receiver ]
+              Container(
+                decoration: BoxDecoration(
+                  color: BhojanaColors.cream,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: BhojanaColors.sand),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    InkWell(
+                      onTap: () => _switchRole('Donor'),
+                      borderRadius: BorderRadius.circular(9),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: _currentRole == 'Donor' ? BhojanaColors.terracotta : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('👨‍🍳', style: TextStyle(fontSize: 12)),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Donor',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: _currentRole == 'Donor' ? FontWeight.bold : FontWeight.w500,
+                                color: _currentRole == 'Donor' ? Colors.white : BhojanaColors.charcoal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => _switchRole('Community Receiver'),
+                      borderRadius: BorderRadius.circular(9),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: _currentRole == 'Community Receiver' ? BhojanaColors.elayilaGreen : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('🤝', style: TextStyle(fontSize: 12)),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Receiver',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: _currentRole == 'Community Receiver' ? FontWeight.bold : FontWeight.w500,
+                                color: _currentRole == 'Community Receiver' ? Colors.white : BhojanaColors.charcoal,
+                              ),
                             ),
                           ],
                         ),
@@ -3823,6 +4315,20 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     color: const Color(0xFF4B5563),
                     height: 1.6,
                   ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7).withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.45)),
+                ),
+                child: const Text(
+                  'Interactive prototype — all listings, timers, calls, verification tokens, and handovers are simulated with local sample data.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
                 ),
               ),
               const SizedBox(height: 32),
@@ -4402,9 +4908,11 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                   child: const Icon(Icons.restaurant, color: BhojanaColors.elayilaGreen, size: 22),
                                 ),
                                 const SizedBox(width: 12),
-                                const Text(
-                                  'For Commercial Donors',
-                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                                const Expanded(
+                                  child: Text(
+                                    'For Commercial Donors',
+                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                                  ),
                                 ),
                               ],
                             ),
@@ -4424,8 +4932,14 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
                                 icon: const Icon(Icons.add_business, size: 18),
-                                label: const Text('Post Food Batch (30s)', style: TextStyle(fontWeight: FontWeight.bold)),
-                                onPressed: () => _openDonationForm(isEvent: false),
+                                label: const Text('Launch Donor Portal (Kitchen Lead) ➔', style: TextStyle(fontWeight: FontWeight.bold)),
+                                onPressed: () {
+                                  _switchRole('Donor');
+                                  setState(() {
+                                    _showWebsiteLanding = false;
+                                    _activeNav = 0;
+                                  });
+                                },
                               ),
                             ),
                           ],
@@ -4462,9 +4976,11 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                   child: const Icon(Icons.groups, color: BhojanaColors.terracotta, size: 22),
                                 ),
                                 const SizedBox(width: 12),
-                                const Text(
-                                  'For Citizens & Receivers',
-                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                                const Expanded(
+                                  child: Text(
+                                    'For Citizens & Receivers',
+                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                                  ),
                                 ),
                               ],
                             ),
@@ -4485,8 +5001,9 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                   elevation: 0,
                                 ),
                                 icon: const Icon(Icons.radar, size: 18),
-                                label: const Text('Open Live Surplus Radar', style: TextStyle(fontWeight: FontWeight.bold)),
+                                label: const Text('Launch Receiver Portal (Claim Batches) ➔', style: TextStyle(fontWeight: FontWeight.bold)),
                                 onPressed: () {
+                                  _switchRole('Community Receiver');
                                   setState(() {
                                     _showWebsiteLanding = false;
                                     _activeNav = 0;
