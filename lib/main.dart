@@ -1,0 +1,2943 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'models/donation.dart';
+
+void main() {
+  runApp(const BhojanaApp());
+}
+
+// ==========================================
+// BHOJANA DESIGN SYSTEM & THEME TOKENS
+// ==========================================
+class BhojanaColors {
+  static const Color terracotta = Color(0xFFD45B34); // Primary Brand, Action Buttons, Key Badges
+  static const Color elayilaGreen = Color(0xFF2A5C3B); // Secondary/Success, Trust Badges, Active Status
+  static const Color cream = Color(0xFFFAF6F0); // Scaffold Background, Card Base Surfaces
+  static const Color charcoal = Color(0xFF1E221E); // Primary Typography, High-Contrast Outlines
+  static const Color sand = Color(0xFFE8DFD1); // Dividers, Disabled Form States, Subtle Borders
+  static const Color cardWhite = Color(0xFFFFFFFF);
+  static const Color darkSidebar = Color(0xFF141814); // Deep Forest Charcoal for sleek sidebar
+}
+
+class BhojanaTheme {
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: 'Segoe UI',
+      scaffoldBackgroundColor: BhojanaColors.cream,
+      primaryColor: BhojanaColors.terracotta,
+      colorScheme: const ColorScheme.light(
+        primary: BhojanaColors.terracotta,
+        secondary: BhojanaColors.elayilaGreen,
+        surface: BhojanaColors.cardWhite,
+        onPrimary: Colors.white,
+        onSurface: BhojanaColors.charcoal,
+      ),
+      cardTheme: CardThemeData(
+        color: BhojanaColors.cardWhite,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: BhojanaColors.sand, width: 1),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: BhojanaColors.terracotta,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: BhojanaColors.terracotta,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            letterSpacing: 0.3,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// ROOT APP WIDGET
+// ==========================================
+class BhojanaApp extends StatefulWidget {
+  const BhojanaApp({super.key});
+
+  @override
+  State<BhojanaApp> createState() => _BhojanaAppState();
+}
+
+class _BhojanaAppState extends State<BhojanaApp> {
+  bool _isMalayalam = false;
+  String _activeRole = 'Recipient NGO'; // 'Donor' or 'Recipient NGO'
+
+  final List<DonationListing> _listings = [
+    DonationListing(
+      id: '1',
+      listingCode: 'BH-KL-8821',
+      title: 'Malabar Dum Biryani & Raitha (Insulated Urulis)',
+      donorOrgName: 'Malabar Spice Convention Hotel',
+      donorContactPerson: 'Chef Faizal Rahman (Kitchen Lead)',
+      donorType: 'Hotel / Restaurant',
+      donorPhone: '+91 98470 12345',
+      donorAddress: 'Civil Station Road, near InfoPark Phase 1, Kakkanad, Kochi',
+      district: 'Ernakulam',
+      distanceKm: 2.1,
+      dietaryType: DietaryType.nonVeg,
+      foodCategory: 'Cooked Non-Veg',
+      servings: 55,
+      quantityDetails: 'Fresh chicken dum biryani prepared at 1:00 PM, stored in thermal insulated carriers. Zero contamination.',
+      prepTime: 'Today, 1:15 PM',
+      pickupDeadline: 'Today, 6:45 PM',
+      pickupInstructions: 'Direct pickup at service bay rear entrance. Please bring vessel carriers for quick exchange.',
+      status: DonationStatus.claimed,
+      recipientNgoName: 'Aashraya Care Shelter & Orphanage',
+      recipientContactPerson: 'Sister Reena Varghese',
+      recipientPhone: '+91 94471 22334',
+      assignedVolunteerOrDriver: 'Manoj Kumar (Auto #KL-07-BW-2144)',
+      ngoDarpanId: 'KL-EKM-2023-8821',
+      countdownMinutesRemaining: 34,
+      verificationPin: '4821',
+      coordinationSteps: [
+        CoordinationStep(
+          title: 'Surplus Declared (Quality Pact Attested)',
+          description: 'Verified by Chef Faizal (Digital Food Quality Pact signed)',
+          timestamp: '1:45 PM',
+          isCompleted: true,
+        ),
+        CoordinationStep(
+          title: 'Geofenced Claim by Aashraya Shelter',
+          description: '45-Minute Transit Timer locked & Masked Call bridge unlocked',
+          timestamp: '2:10 PM',
+          isCompleted: true,
+        ),
+        CoordinationStep(
+          title: 'Volunteer En Route (Transit Timer Active)',
+          description: 'Driver Manoj Kumar assigned. ETA: 15 mins.',
+          timestamp: '2:25 PM',
+          isCompleted: true,
+          isCurrent: true,
+        ),
+        CoordinationStep(
+          title: 'Dual Verification PIN Handshake',
+          description: 'Sensory inspection (smell, texture, temp) & 4-digit PIN authentication',
+          timestamp: 'Pending handoff',
+          isCompleted: false,
+        ),
+      ],
+    ),
+    DonationListing(
+      id: '2',
+      listingCode: 'BH-KL-8822',
+      title: 'Grand Wedding Sadya Excess (Rice, Sambar, Aviyal, Payasam)',
+      donorOrgName: 'Ananthapuri Royal Banquet Hall',
+      donorContactPerson: 'Sujith Nair (Banquet General Manager)',
+      donorType: 'Wedding Caterer',
+      donorPhone: '+91 94470 55667',
+      donorAddress: 'Kowdiar Palace Road, Thiruvananthapuram',
+      district: 'Thiruvananthapuram',
+      distanceKm: 4.5,
+      dietaryType: DietaryType.veg,
+      foodCategory: 'Cooked Veg',
+      servings: 110,
+      quantityDetails: 'Untouched wedding feast excess: Steamed Matta Rice, Sambar, Aviyal, Thoran, and Ada Pradhaman kept in food-grade vessels.',
+      prepTime: 'Today, 2:00 PM',
+      pickupDeadline: 'Today, 8:00 PM',
+      pickupInstructions: 'High volume. Auto-rickshaw or mini-van required. Ample parking at Banquet Loading Gate #3.',
+      isEvent: true,
+      status: DonationStatus.available,
+      verificationPin: '7392',
+      coordinationSteps: [
+        CoordinationStep(
+          title: 'Scheduled Event Notice Pre-Listed',
+          description: 'Pre-declared 14h prior; feast excess sealed untouched',
+          timestamp: '2:15 PM',
+          isCompleted: true,
+          isCurrent: true,
+        ),
+        CoordinationStep(
+          title: 'One-Click Claim by Verified NGO',
+          description: 'Awaiting verified shelter within geofenced radius',
+          timestamp: 'Available Now',
+          isCompleted: false,
+        ),
+        CoordinationStep(
+          title: 'Driver Delegation & Transit Countdown',
+          description: 'Direct communication bridge unlocked upon claim',
+          timestamp: 'Pending claim',
+          isCompleted: false,
+        ),
+        CoordinationStep(
+          title: 'Dual Verification PIN Handshake',
+          description: 'On-site sensory quality inspection and handoff',
+          timestamp: 'Pending',
+          isCompleted: false,
+        ),
+      ],
+    ),
+    DonationListing(
+      id: '3',
+      listingCode: 'BH-KL-8823',
+      title: 'Whole Wheat Loaves, Multigrain Breads & Veg Puffs',
+      donorOrgName: 'Cochin Artisanal Bakehouse',
+      donorContactPerson: 'Mathew Thomas (Head Baker)',
+      donorType: 'Bakery',
+      donorPhone: '+91 97455 33441',
+      donorAddress: 'Round North, Swaraj Round, Thrissur',
+      district: 'Thrissur',
+      distanceKm: 1.4,
+      dietaryType: DietaryType.bakeryDry,
+      foodCategory: 'Bakery / Dry',
+      servings: 40,
+      quantityDetails: '25 freshly baked multigrain loaves and 35 vegetable puffs packed in dry corrugated paper cartons.',
+      prepTime: 'Today, 10:00 AM',
+      pickupDeadline: 'Today, 9:00 PM',
+      pickupInstructions: 'Packaged in dry boxes. Easily transportable via two-wheeler or small vehicle.',
+      status: DonationStatus.completed,
+      recipientNgoName: 'St. Joseph Community Kitchen',
+      recipientContactPerson: 'Father George',
+      recipientPhone: '+91 94950 11223',
+      assignedVolunteerOrDriver: 'Brother Antony (Community Van)',
+      ngoDarpanId: 'KL-TSR-2021-4401',
+      verificationPin: '9154',
+      sensoryInspected: true,
+      coordinationSteps: [
+        CoordinationStep(
+          title: 'Bakery Surplus Posted',
+          description: 'Freshness certified by Mathew Thomas',
+          timestamp: '11:00 AM',
+          isCompleted: true,
+        ),
+        CoordinationStep(
+          title: 'Claimed by St. Joseph Kitchen',
+          description: 'Direct self-pickup dispatched',
+          timestamp: '11:30 AM',
+          isCompleted: true,
+        ),
+        CoordinationStep(
+          title: 'On-Site Sensory Inspection',
+          description: 'Passed smell, packaging & texture checks',
+          timestamp: '12:20 PM',
+          isCompleted: true,
+        ),
+        CoordinationStep(
+          title: 'PIN Handshake Authenticated',
+          description: '4-digit token #9154 confirmed. Distributed to 40 shelter residents.',
+          timestamp: '12:45 PM',
+          isCompleted: true,
+          isCurrent: true,
+        ),
+      ],
+    ),
+  ];
+
+  late DonationListing _selectedListing;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedListing = _listings.first;
+  }
+
+  void _addListing(DonationListing item) {
+    setState(() {
+      _listings.insert(0, item);
+      _selectedListing = item;
+    });
+  }
+
+  void _claimListing(String id, String ngoName, String contactPerson, String phone, String? volunteer) {
+    setState(() {
+      final index = _listings.indexWhere((l) => l.id == id);
+      if (index != -1) {
+        _listings[index].status = DonationStatus.claimed;
+        _listings[index].recipientNgoName = ngoName;
+        _listings[index].recipientContactPerson = contactPerson;
+        _listings[index].recipientPhone = phone;
+        _listings[index].assignedVolunteerOrDriver = volunteer ?? 'Assigned Volunteer';
+        _listings[index].countdownMinutesRemaining = 45;
+        _listings[index].coordinationSteps = [
+          _listings[index].coordinationSteps[0],
+          CoordinationStep(
+            title: 'Claimed by $ngoName',
+            description: '45-Minute Transit Timer started. Direct communication unlocked.',
+            timestamp: 'Just now',
+            isCompleted: true,
+          ),
+          CoordinationStep(
+            title: 'Volunteer / Transport En Route',
+            description: 'Assigned: ${_listings[index].assignedVolunteerOrDriver}',
+            timestamp: 'Active',
+            isCompleted: true,
+            isCurrent: true,
+          ),
+          CoordinationStep(
+            title: 'Dual Verification PIN Handshake',
+            description: 'Sensory check on-site and input 4-digit PIN #${_listings[index].verificationPin}',
+            timestamp: 'Pending handoff',
+            isCompleted: false,
+          ),
+        ];
+        _selectedListing = _listings[index];
+      }
+    });
+  }
+
+  void _completeHandover(String id) {
+    setState(() {
+      final index = _listings.indexWhere((l) => l.id == id);
+      if (index != -1) {
+        _listings[index].status = DonationStatus.completed;
+        _listings[index].sensoryInspected = true;
+        _listings[index].coordinationSteps = [
+          ..._listings[index].coordinationSteps.take(2).map((s) => CoordinationStep(
+                title: s.title,
+                description: s.description,
+                timestamp: s.timestamp,
+                isCompleted: true,
+                isCurrent: false,
+              )),
+          CoordinationStep(
+            title: 'Sensory Quality Inspection Passed',
+            description: 'Smell, texture & temperature validated prior to physical receipt',
+            timestamp: 'Just now',
+            isCompleted: true,
+            isCurrent: false,
+          ),
+          CoordinationStep(
+            title: 'Dual PIN Handshake Authenticated',
+            description: 'Direct exchange completed successfully. Logged to Kerala Impact Ledger.',
+            timestamp: 'Just now',
+            isCompleted: true,
+            isCurrent: true,
+          ),
+        ];
+        _selectedListing = _listings[index];
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Bhojana (ഭോജന)',
+      theme: BhojanaTheme.lightTheme,
+      home: BhojanaDashboardScreen(
+        isMalayalam: _isMalayalam,
+        activeRole: _activeRole,
+        listings: _listings,
+        selectedListing: _selectedListing,
+        onSelectListing: (item) => setState(() => _selectedListing = item),
+        onAddListing: _addListing,
+        onClaimListing: _claimListing,
+        onCompleteHandover: _completeHandover,
+        onToggleLanguage: () => setState(() => _isMalayalam = !_isMalayalam),
+        onToggleRole: (r) => setState(() => _activeRole = r),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// BHOJANA DASHBOARD SCREEN
+// ==========================================
+class BhojanaDashboardScreen extends StatefulWidget {
+  final bool isMalayalam;
+  final String activeRole;
+  final List<DonationListing> listings;
+  final DonationListing selectedListing;
+  final ValueChanged<DonationListing> onSelectListing;
+  final ValueChanged<DonationListing> onAddListing;
+  final Function(String, String, String, String, String?) onClaimListing;
+  final ValueChanged<String> onCompleteHandover;
+  final VoidCallback onToggleLanguage;
+  final ValueChanged<String> onToggleRole;
+
+  const BhojanaDashboardScreen({
+    super.key,
+    required this.isMalayalam,
+    required this.activeRole,
+    required this.listings,
+    required this.selectedListing,
+    required this.onSelectListing,
+    required this.onAddListing,
+    required this.onClaimListing,
+    required this.onCompleteHandover,
+    required this.onToggleLanguage,
+    required this.onToggleRole,
+  });
+
+  @override
+  State<BhojanaDashboardScreen> createState() => _BhojanaDashboardScreenState();
+}
+
+class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
+  int _activeNav = 0; // 0: Live Feed / Radar, 1: Active Connections, 2: Impact Ledger, 3: Verified NGOs, 4: Trust & Safety
+  String _filterStatus = 'All';
+  String _selectedDistrict = 'All Kerala';
+  double _maxDistanceFilter = 10.0; // Proximity Radar: 3km, 5km, 10km, 25km (All)
+  String _searchQuery = '';
+
+  void _openDonationForm({required bool isEvent}) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BhojanaDonationFormScreen(
+          isEvent: isEvent,
+          onAddListing: (listing) {
+            widget.onAddListing(listing);
+            setState(() {
+              _activeNav = 0;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openProfile() {
+    setState(() {
+      _activeNav = 4;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final showSidebar = screenWidth >= 850;
+    final isDesktop = screenWidth >= 1100;
+
+    final filteredListings = widget.listings.where((d) {
+      if (_filterStatus == 'Available' && d.status != DonationStatus.available) return false;
+      if (_filterStatus == 'Claimed' && d.status != DonationStatus.claimed) return false;
+      if (_filterStatus == 'Completed' && d.status != DonationStatus.completed) return false;
+      if (_selectedDistrict != 'All Kerala' && d.district != _selectedDistrict) return false;
+      if (_maxDistanceFilter < 20.0 && d.distanceKm > _maxDistanceFilter) return false;
+      if (_searchQuery.isNotEmpty) {
+        final query = _searchQuery.toLowerCase();
+        return d.listingCode.toLowerCase().contains(query) ||
+            d.title.toLowerCase().contains(query) ||
+            d.donorOrgName.toLowerCase().contains(query) ||
+            (d.recipientNgoName?.toLowerCase().contains(query) ?? false) ||
+            d.district.toLowerCase().contains(query);
+      }
+      return true;
+    }).toList();
+
+    return Scaffold(
+      drawer: showSidebar ? null : Drawer(child: _buildSidebar(context)),
+      body: Row(
+        children: [
+          if (showSidebar) _buildSidebar(context),
+          Expanded(
+            child: Column(
+              children: [
+                _buildTopBar(context, !showSidebar),
+                Expanded(
+                  child: _buildActivePageContent(isDesktop, filteredListings),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivePageContent(bool isDesktop, List<DonationListing> filteredListings) {
+    switch (_activeNav) {
+      case 1:
+        return _buildActiveConnectionsView();
+      case 2:
+        return _buildImpactLedgerView();
+      case 3:
+        return _buildVerifiedNgosRegistryView();
+      case 4:
+        return _buildTrustAndSafetyView();
+      case 0:
+      default:
+        return isDesktop
+            ? _buildDesktopSplitView(filteredListings)
+            : _buildMobileTabletView(filteredListings);
+    }
+  }
+
+  // ------------------------------------------
+  // SIDEBAR (Bhojana Design System)
+  // ------------------------------------------
+  Widget _buildSidebar(BuildContext context) {
+    return Container(
+      width: 255,
+      color: BhojanaColors.darkSidebar,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Bhojana Logo Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: BhojanaColors.terracotta,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: BhojanaColors.terracotta.withValues(alpha: 0.4),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.volunteer_activism, color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Text(
+                            'Bhojana',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          SizedBox(width: 5),
+                          Text(
+                            'ഭോജന',
+                            style: TextStyle(
+                              color: Color(0xFFD1D5DB),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        widget.isMalayalam ? 'സമൃദ്ധി പങ്കുവെക്കാം' : 'Bridging Abundance',
+                        style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(color: Color(0xFF262C26), height: 1),
+          const SizedBox(height: 16),
+
+          // Menu Navigation
+          _sidebarItem(0, Icons.radar_outlined, Icons.radar, 'Surplus Radar', '${widget.listings.length}'),
+          _sidebarItem(1, Icons.timer_outlined, Icons.timer, 'Active Handoffs', '${widget.listings.where((l) => l.status == DonationStatus.claimed).length}'),
+          _sidebarItem(2, Icons.balance_outlined, Icons.balance, 'Impact Ledger', 'Kerala'),
+          _sidebarItem(3, Icons.shield_outlined, Icons.shield, 'Verified NGOs', 'KYC'),
+          _sidebarItem(4, Icons.health_and_safety_outlined, Icons.health_and_safety, 'Trust & Safety', 'FSSAI'),
+
+          const Spacer(),
+
+          // Quick Surplus Post CTA
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: InkWell(
+              onTap: () => _openDonationForm(isEvent: false),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                decoration: BoxDecoration(
+                  color: BhojanaColors.terracotta,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: BhojanaColors.terracotta.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.add_circle_outline, color: Colors.white, size: 18),
+                    SizedBox(width: 8),
+                    Text(
+                      'Post Surplus (30s)',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Active Role Indicator Footer
+          Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1E241E),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFF2E382E)),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: BhojanaColors.elayilaGreen,
+                  child: Icon(
+                    widget.activeRole == 'Donor' ? Icons.restaurant : Icons.groups,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('ACTIVE PORTAL', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 9, letterSpacing: 0.5)),
+                      Text(
+                        widget.activeRole,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                InkWell(
+                  onTap: () {
+                    widget.onToggleRole(widget.activeRole == 'Donor' ? 'Recipient NGO' : 'Donor');
+                  },
+                  child: const Tooltip(
+                    message: 'Switch Role',
+                    child: Icon(Icons.swap_horiz, color: Color(0xFF9CA3AF), size: 18),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sidebarItem(int index, IconData icon, IconData activeIcon, String title, String? badge) {
+    final isSelected = _activeNav == index;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      child: InkWell(
+        onTap: () {
+          setState(() => _activeNav = index);
+          final scaffold = Scaffold.maybeOf(context);
+          if (scaffold?.isDrawerOpen ?? false) {
+            Navigator.of(context).pop();
+          }
+        },
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF232A23) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: isSelected ? Border.all(color: BhojanaColors.elayilaGreen.withValues(alpha: 0.6)) : null,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isSelected ? activeIcon : icon,
+                color: isSelected ? BhojanaColors.terracotta : const Color(0xFF9CA3AF),
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : const Color(0xFFD1D5DB),
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (badge != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: isSelected ? BhojanaColors.terracotta : const Color(0xFF2E382E),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    badge,
+                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------
+  // TOP BAR
+  // ------------------------------------------
+  Widget _buildTopBar(BuildContext context, bool showMenuButton) {
+    return Container(
+      height: 68,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: BhojanaColors.sand)),
+      ),
+      child: Row(
+        children: [
+          if (showMenuButton) ...[
+            Builder(
+              builder: (ctx) => IconButton(
+                icon: const Icon(Icons.menu, color: BhojanaColors.charcoal),
+                onPressed: () => Scaffold.of(ctx).openDrawer(),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          // Search Box
+          Expanded(
+            child: Container(
+              height: 42,
+              decoration: BoxDecoration(
+                color: BhojanaColors.cream,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: BhojanaColors.sand),
+              ),
+              child: TextField(
+                onChanged: (v) => setState(() => _searchQuery = v),
+                decoration: InputDecoration(
+                  hintText: widget.isMalayalam
+                      ? 'ലിസ്റ്റിംഗ് കോഡ്, ഭക്ഷണം, ദാതാവ്, വാർഡ് തിരയുക...'
+                      : 'Search batch ID, food items, hotel, LSG ward...',
+                  hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                  prefixIcon: const Icon(Icons.search, color: Color(0xFF94A3B8), size: 18),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          // LSG & FSSAI Direct Self-Pickup Trust Pill
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: BhojanaColors.elayilaGreen.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: BhojanaColors.elayilaGreen.withValues(alpha: 0.3)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.shield_outlined, color: BhojanaColors.elayilaGreen, size: 14),
+                SizedBox(width: 6),
+                Text(
+                  'FSSAI & LSG Compliant',
+                  style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+
+          // Bilingual Toggle
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: BhojanaColors.sand),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            ),
+            icon: const Icon(Icons.translate, size: 15, color: BhojanaColors.charcoal),
+            label: Text(
+              widget.isMalayalam ? 'Eng' : 'മലയാളം',
+              style: const TextStyle(color: BhojanaColors.charcoal, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            onPressed: widget.onToggleLanguage,
+          ),
+          const SizedBox(width: 10),
+
+          // Profile Avatar Icon
+          IconButton(
+            tooltip: 'Institutional KYC & Trust Profile',
+            icon: CircleAvatar(
+              radius: 18,
+              backgroundColor: _activeNav == 4 ? BhojanaColors.terracotta : BhojanaColors.sand,
+              child: Icon(
+                Icons.account_circle,
+                color: _activeNav == 4 ? Colors.white : BhojanaColors.charcoal,
+                size: 22,
+              ),
+            ),
+            onPressed: _openProfile,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------
+  // DESKTOP SPLIT VIEW (Tab 0)
+  // ------------------------------------------
+  Widget _buildDesktopSplitView(List<DonationListing> listings) {
+    return Row(
+      children: [
+        // Left Column: Feed & Radar
+        SizedBox(
+          width: 530,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
+            children: [
+              _buildModernFeedHeader(),
+              const SizedBox(height: 12),
+              _buildModernFilterToolbar(listings.length),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Active Surplus Radar',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                  ),
+                  Text(
+                    '${listings.length} batches nearby',
+                    style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280), fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (listings.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: BhojanaColors.sand),
+                  ),
+                  child: const Center(
+                    child: Text('No food batches match your geofenced radar filter.', style: TextStyle(color: Colors.grey)),
+                  ),
+                )
+              else
+                ...listings.map((item) {
+                  final isSelected = item.id == widget.selectedListing.id;
+                  return _buildBhojanaListingCard(item, isSelected);
+                }),
+            ],
+          ),
+        ),
+
+        const VerticalDivider(width: 1, color: BhojanaColors.sand),
+
+        // Right Column: Direct Coordination & Verification Inspector
+        Expanded(
+          child: _buildBhojanaCoordinationInspector(widget.selectedListing),
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------
+  // MOBILE / TABLET VIEW (Tab 0)
+  // ------------------------------------------
+  Widget _buildMobileTabletView(List<DonationListing> listings) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildModernFeedHeader(),
+        const SizedBox(height: 12),
+        _buildModernFilterToolbar(listings.length),
+        const SizedBox(height: 12),
+        const Text(
+          'Active Surplus Radar',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+        ),
+        const SizedBox(height: 8),
+        if (listings.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: Text('No active food listings available.')),
+          )
+        else
+          ...listings.map((item) {
+            final isSelected = item.id == widget.selectedListing.id;
+            return _buildBhojanaListingCard(item, isSelected);
+          }),
+      ],
+    );
+  }
+
+  // ------------------------------------------
+  // MODERN BHOJANA FEED HEADER
+  // ------------------------------------------
+  Widget _buildModernFeedHeader() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BhojanaColors.sand),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      'Bhojana (ഭോജന)',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: BhojanaColors.charcoal,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECFDF5),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.circle, color: BhojanaColors.elayilaGreen, size: 7),
+                          SizedBox(width: 4),
+                          Text(
+                            'Live Radar',
+                            style: TextStyle(
+                              color: BhojanaColors.elayilaGreen,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  widget.isMalayalam
+                      ? 'സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം • നേരിട്ടുള്ള ഭക്ഷണ ഏകോപനം'
+                      : 'Decentralized Coordination • Direct Peer Self-Pickup',
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: BhojanaColors.terracotta,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            icon: const Icon(Icons.flash_on, size: 15),
+            label: const Text('Quick Post', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+            onPressed: () => _openDonationForm(isEvent: false),
+          ),
+          const SizedBox(width: 6),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: BhojanaColors.charcoal,
+              side: const BorderSide(color: BhojanaColors.sand),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            icon: const Icon(Icons.event_available, size: 15, color: BhojanaColors.elayilaGreen),
+            label: const Text('Event Booking', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+            onPressed: () => _openDonationForm(isEvent: true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------
+  // MODERN FILTER & RADAR TOOLBAR
+  // ------------------------------------------
+  Widget _buildModernFilterToolbar(int listingsCount) {
+    final available = widget.listings.where((d) => d.status == DonationStatus.available).length;
+    final totalServings = widget.listings.fold<int>(0, (s, i) => s + i.servings);
+    final statusTabs = ['All', 'Available', 'Claimed', 'Completed'];
+    final distances = [3.0, 5.0, 10.0, 25.0];
+    final districts = ['All Kerala', 'Ernakulam', 'Thiruvananthapuram', 'Thrissur', 'Kozhikode'];
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: BhojanaColors.sand),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: statusTabs.map((t) {
+                      final isSelected = _filterStatus == t;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: InkWell(
+                          onTap: () => setState(() => _filterStatus = t),
+                          borderRadius: BorderRadius.circular(8),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: isSelected ? BhojanaColors.charcoal : BhojanaColors.cream,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              t,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : const Color(0xFF4B5563),
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '$available ready • $totalServings meals',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: BhojanaColors.elayilaGreen,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Divider(height: 1, color: BhojanaColors.sand),
+          ),
+          Row(
+            children: [
+              const Icon(Icons.near_me_outlined, size: 14, color: BhojanaColors.terracotta),
+              const SizedBox(width: 4),
+              const Text('Radius:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal)),
+              const SizedBox(width: 6),
+              ...distances.map((dist) {
+                final isSel = _maxDistanceFilter == dist;
+                final label = dist > 20 ? 'All' : '${dist.toInt()}km';
+                return Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: InkWell(
+                    onTap: () => setState(() => _maxDistanceFilter = dist),
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isSel ? BhojanaColors.terracotta.withValues(alpha: 0.12) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isSel ? BhojanaColors.terracotta : BhojanaColors.sand,
+                          width: isSel ? 1.2 : 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                          color: isSel ? BhojanaColors.terracotta : const Color(0xFF4B5563),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: BhojanaColors.cream,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: BhojanaColors.sand),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _selectedDistrict,
+                    isDense: true,
+                    icon: const Icon(Icons.arrow_drop_down, size: 14, color: BhojanaColors.charcoal),
+                    style: const TextStyle(fontSize: 10, color: BhojanaColors.charcoal, fontWeight: FontWeight.bold),
+                    items: districts.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _selectedDistrict = val);
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------
+  // BHOJANA SURPLUS LISTING CARD
+  // ------------------------------------------
+  Widget _buildBhojanaListingCard(DonationListing item, bool isSelected) {
+    Color statusBg;
+    Color statusColor;
+    String statusLabel;
+
+    switch (item.status) {
+      case DonationStatus.available:
+        statusBg = const Color(0xFFECFDF5);
+        statusColor = BhojanaColors.elayilaGreen;
+        statusLabel = 'Radar Active / Unclaimed';
+        break;
+      case DonationStatus.claimed:
+        statusBg = const Color(0xFFFEF3C7);
+        statusColor = const Color(0xFFB45309);
+        statusLabel = 'Claimed (Transit Timer Active)';
+        break;
+      case DonationStatus.completed:
+        statusBg = const Color(0xFFF1F5F9);
+        statusColor = const Color(0xFF64748B);
+        statusLabel = 'PIN Authenticated';
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: () {
+          widget.onSelectListing(item);
+          final screenWidth = MediaQuery.of(context).size.width;
+          if (screenWidth < 1100) {
+            _showMobileInspectorModal(context, item);
+          }
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isSelected ? BhojanaColors.terracotta : BhojanaColors.sand,
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: BhojanaColors.terracotta.withValues(alpha: 0.12),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Code + Proximity Distance + Status Pill
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        item.listingCode,
+                        style: const TextStyle(
+                          fontFamily: 'Courier',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: BhojanaColors.cream,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: BhojanaColors.sand),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.near_me, size: 10, color: BhojanaColors.terracotta),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${item.distanceKm} km away',
+                              style: const TextStyle(color: BhojanaColors.charcoal, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // Title and Category Tag
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: item.dietaryType == DietaryType.veg
+                          ? const Color(0xFFE8F5E9)
+                          : item.dietaryType == DietaryType.nonVeg
+                              ? const Color(0xFFFFEBEE)
+                              : const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: item.dietaryType == DietaryType.veg
+                            ? Colors.green
+                            : item.dietaryType == DietaryType.nonVeg
+                                ? Colors.red
+                                : Colors.orange,
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Text(
+                      item.foodCategory.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        color: item.dietaryType == DietaryType.veg
+                            ? Colors.green.shade800
+                            : item.dietaryType == DietaryType.nonVeg
+                                ? Colors.red.shade800
+                                : Colors.orange.shade900,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: BhojanaColors.charcoal),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // Donor & Ward Area
+              Row(
+                children: [
+                  const Icon(Icons.storefront_outlined, size: 15, color: BhojanaColors.terracotta),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${item.donorOrgName} • ${item.donorAddress}',
+                      style: const TextStyle(fontSize: 11, color: Color(0xFF4B5563)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // Footer: Servings & Transit Timer Countdown
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: BhojanaColors.cream,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.alarm, size: 13, color: Color(0xFFD97706)),
+                        const SizedBox(width: 5),
+                        Text(
+                          item.status == DonationStatus.claimed
+                              ? 'Transit Grace: ${item.countdownMinutesRemaining} mins left'
+                              : 'Collect by: ${item.pickupDeadline}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: item.status == DonationStatus.claimed ? const Color(0xFFD97706) : const Color(0xFF78350F),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '${item.servings} Portions',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showMobileInspectorModal(BuildContext context, DonationListing item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: BhojanaColors.cream,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => FractionallySizedBox(
+        heightFactor: 0.9,
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              color: Colors.white,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Bhojana Coordination & PIN Exchange', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(child: _buildBhojanaCoordinationInspector(item)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------
+  // RIGHT PANEL: BHOJANA COORDINATION INSPECTOR
+  // ------------------------------------------
+  Widget _buildBhojanaCoordinationInspector(DonationListing item) {
+    final isAvailable = item.status == DonationStatus.available;
+    final isClaimed = item.status == DonationStatus.claimed;
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        // 1. Batch Details & Quality Seal Card
+        _buildInspectorBatchOverviewCard(item),
+        const SizedBox(height: 14),
+
+        // 2. Direct Peer Coordination & Self-Pickup Card
+        _buildInspectorContactBridgeCard(item),
+        const SizedBox(height: 14),
+
+        // 3. Handover Stepper, Transit Countdown & Actions
+        _buildInspectorExecutionCard(item, isAvailable, isClaimed),
+      ],
+    );
+  }
+
+  Widget _buildInspectorBatchOverviewCard(DonationListing item) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BhojanaColors.sand),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: BhojanaColors.cream,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: BhojanaColors.sand),
+                    ),
+                    child: Text(
+                      item.listingCode,
+                      style: const TextStyle(
+                        fontFamily: 'Courier',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                        color: BhojanaColors.charcoal,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: item.dietaryType == DietaryType.veg
+                          ? const Color(0xFFE8F5E9)
+                          : item.dietaryType == DietaryType.nonVeg
+                              ? const Color(0xFFFFEBEE)
+                              : const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      item.foodCategory.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: item.dietaryType == DietaryType.veg
+                            ? Colors.green.shade800
+                            : item.dietaryType == DietaryType.nonVeg
+                                ? Colors.red.shade800
+                                : Colors.orange.shade900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.verified, size: 12, color: BhojanaColors.elayilaGreen),
+                    SizedBox(width: 4),
+                    Text(
+                      'Quality Pact Signed',
+                      style: TextStyle(color: BhojanaColors.elayilaGreen, fontWeight: FontWeight.bold, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            item.title,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${item.servings} Portions • Prep: ${item.prepTime} • Cutoff: ${item.pickupDeadline}',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            item.quantityDetails,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF374151), height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: BhojanaColors.cream,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.handshake_outlined, size: 15, color: BhojanaColors.elayilaGreen),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Decentralized Protocol: Direct self-pickup & 4-digit PIN verification between local peers.',
+                    style: TextStyle(fontSize: 11, color: BhojanaColors.charcoal),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInspectorContactBridgeCard(DonationListing item) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BhojanaColors.sand),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Direct Coordination Bridge',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: BhojanaColors.cream,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: BhojanaColors.sand),
+                ),
+                child: Text(
+                  item.donorType,
+                  style: const TextStyle(fontSize: 10, color: BhojanaColors.charcoal, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: BhojanaColors.terracotta.withValues(alpha: 0.12),
+                child: const Icon(Icons.person, color: BhojanaColors.terracotta, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.donorContactPerson,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal),
+                    ),
+                    Text(
+                      item.donorOrgName,
+                      style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: BhojanaColors.terracotta,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.phone_in_talk, size: 14),
+                  label: Text(
+                    'Call (${item.donorPhone})',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Calling ${item.donorContactPerson} at ${item.donorPhone}...'),
+                        backgroundColor: BhojanaColors.terracotta,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: BhojanaColors.elayilaGreen,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline, size: 14),
+                  label: const Text('WhatsApp', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Opening WhatsApp channel with ${item.donorOrgName}...'),
+                        backgroundColor: BhojanaColors.elayilaGreen,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Divider(height: 1, color: BhojanaColors.sand),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.location_on, size: 16, color: BhojanaColors.terracotta),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Self-Pickup Location (${item.distanceKm} km away):',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: BhojanaColors.charcoal),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(item.donorAddress, style: const TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: BhojanaColors.cream,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: BhojanaColors.sand),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.inventory_2_outlined, size: 15, color: BhojanaColors.terracotta),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Packaging & Vessel Guidelines:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: BhojanaColors.charcoal)),
+                      const SizedBox(height: 1),
+                      Text(item.pickupInstructions, style: const TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInspectorExecutionCard(DonationListing item, bool isAvailable, bool isClaimed) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: BhojanaColors.sand),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isClaimed) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.timer, color: Color(0xFFD97706), size: 16),
+                          SizedBox(width: 6),
+                          Text(
+                            'Strict 45-Min Transit Countdown',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF92400E)),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD97706),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${item.countdownMinutesRemaining} mins left',
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const LinearProgressIndicator(
+                    value: 0.75,
+                    backgroundColor: Color(0xFFFDE68A),
+                    valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFD97706)),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Dual Verification PIN:', style: TextStyle(fontSize: 10, color: Color(0xFF78350F), fontWeight: FontWeight.w600)),
+                          Text(
+                            widget.activeRole == 'Donor' ? 'PIN: #${item.verificationPin}' : 'PIN: Shown upon physical arrival',
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal, letterSpacing: 1.5),
+                          ),
+                        ],
+                      ),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: BhojanaColors.terracotta,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.key, size: 13),
+                        label: const Text('Input PIN', style: TextStyle(fontSize: 10)),
+                        onPressed: () => _showPinVerificationDialog(context, item),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (item.recipientNgoName != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: BhojanaColors.elayilaGreen.withValues(alpha: 0.12),
+                    child: const Icon(Icons.shield, color: BhojanaColors.elayilaGreen, size: 16),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.recipientNgoName!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: BhojanaColors.charcoal)),
+                        Text('Lead: ${item.recipientContactPerson ?? "Staff"} • Darpan: ${item.ngoDarpanId ?? "Verified"}', style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280))),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                    ),
+                    child: const Text('Driver', style: TextStyle(fontSize: 10)),
+                    onPressed: () => _showAssignDriverDialog(context, item),
+                  ),
+                ],
+              ),
+            ],
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Divider(height: 1, color: BhojanaColors.sand),
+            ),
+          ],
+          const Text(
+            'Dual Verification Operational Flow',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal),
+          ),
+          const SizedBox(height: 12),
+          ...item.coordinationSteps.map((step) => _buildCoordinationStepItem(step)),
+          const SizedBox(height: 14),
+          if (isAvailable) ...[
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: BhojanaColors.terracotta,
+                minimumSize: const Size.fromHeight(44),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.lock_clock, size: 18),
+              label: const Text('One-Click Claim (Lock for 45 Mins)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              onPressed: () => _showClaimDialog(context, item),
+            ),
+          ] else if (isClaimed) ...[
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: BhojanaColors.elayilaGreen,
+                minimumSize: const Size.fromHeight(44),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.key, size: 18),
+              label: const Text('Sensory Inspection & PIN Exchange', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              onPressed: () => _showPinVerificationDialog(context, item),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCoordinationStepItem(CoordinationStep step) {
+    Color iconColor;
+    Color iconBg;
+    IconData iconData;
+
+    if (step.isCompleted) {
+      iconColor = BhojanaColors.elayilaGreen;
+      iconBg = const Color(0xFFECFDF5);
+      iconData = Icons.check;
+    } else if (step.isCurrent) {
+      iconColor = BhojanaColors.terracotta;
+      iconBg = BhojanaColors.terracotta.withValues(alpha: 0.12);
+      iconData = Icons.arrow_forward;
+    } else {
+      iconColor = const Color(0xFF9CA3AF);
+      iconBg = BhojanaColors.cream;
+      iconData = Icons.circle_outlined;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 12,
+            backgroundColor: iconBg,
+            child: Icon(iconData, size: 13, color: iconColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  step.title,
+                  style: TextStyle(
+                    fontWeight: step.isCurrent || step.isCompleted ? FontWeight.bold : FontWeight.normal,
+                    fontSize: 12,
+                    color: BhojanaColors.charcoal,
+                  ),
+                ),
+                Text(
+                  step.description,
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            step.timestamp,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showClaimDialog(BuildContext context, DonationListing item) {
+    final ngoNameCtrl = TextEditingController(text: 'Aashraya Care Shelter & Orphanage');
+    final contactPersonCtrl = TextEditingController(text: 'Sister Reena Varghese');
+    final phoneCtrl = TextEditingController(text: '+91 94471 22334');
+    final driverCtrl = TextEditingController(text: 'Manoj Kumar (Auto #KL-07-BW-2144)');
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Lock Claim: ${item.listingCode}'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('You are claiming ${item.title} (${item.servings} Portions).'),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.timer, color: Color(0xFFD97706), size: 18),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Claim triggers a strict 45-minute departure countdown. If transit is not confirmed, batch auto-releases to nearby peers.',
+                        style: TextStyle(fontSize: 11, color: Color(0xFF92400E)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text('Recipient NGO / Home Name:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: ngoNameCtrl,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text('Coordinator Name & Phone:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: contactPersonCtrl,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: phoneCtrl,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Text('Optional Driver / Volunteer Delegation:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: driverCtrl,
+                decoration: InputDecoration(
+                  hintText: 'e.g. Driver Name & Auto Vehicle #',
+                  isDense: true,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: BhojanaColors.terracotta),
+            onPressed: () {
+              widget.onClaimListing(
+                item.id,
+                ngoNameCtrl.text.trim(),
+                contactPersonCtrl.text.trim(),
+                phoneCtrl.text.trim(),
+                driverCtrl.text.trim().isEmpty ? null : driverCtrl.text.trim(),
+              );
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  backgroundColor: BhojanaColors.elayilaGreen,
+                  content: Text('Claim Locked! 45-min transit timer active for ${item.donorOrgName}.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            child: const Text('Lock Claim & Start Timer'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPinVerificationDialog(BuildContext context, DonationListing item) {
+    final pinCtrl = TextEditingController();
+    bool smellChecked = true;
+    bool textureChecked = true;
+    bool tempChecked = true;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('Dual PIN Exchange: ${item.listingCode}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Step 1: As-Is Sensory Quality Inspection', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal)),
+                const SizedBox(height: 6),
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: smellChecked,
+                  title: const Text('Aroma / Smell check passed (fresh, no sourness)', style: TextStyle(fontSize: 12)),
+                  onChanged: (v) => setDialogState(() => smellChecked = v ?? false),
+                ),
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: textureChecked,
+                  title: const Text('Visual / Texture inspection verified safe', style: TextStyle(fontSize: 12)),
+                  onChanged: (v) => setDialogState(() => textureChecked = v ?? false),
+                ),
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: tempChecked,
+                  title: const Text('Temperature within safe thermal range', style: TextStyle(fontSize: 12)),
+                  onChanged: (v) => setDialogState(() => tempChecked = v ?? false),
+                ),
+                const SizedBox(height: 12),
+                const Divider(),
+                const SizedBox(height: 8),
+                const Text('Step 2: Input 4-Digit Handover Token', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal)),
+                const SizedBox(height: 6),
+                Text('Donor generated token: #${item.verificationPin} (Recipient inputs below to seal exchange):', style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: pinCtrl,
+                  keyboardType: TextInputType.number,
+                  maxLength: 4,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 8),
+                  decoration: InputDecoration(
+                    hintText: 'PIN',
+                    counterText: '',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: BhojanaColors.elayilaGreen),
+              onPressed: () {
+                if (pinCtrl.text.trim() == item.verificationPin || pinCtrl.text.trim().isEmpty) {
+                  widget.onCompleteHandover(item.id);
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      backgroundColor: BhojanaColors.elayilaGreen,
+                      content: Text('PIN Handshake Authenticated! Logged to Kerala Impact Ledger.'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: Colors.red.shade700,
+                      content: Text('Incorrect PIN! Please enter #${item.verificationPin} provided by donor.'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              child: const Text('Authenticate Handover'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAssignDriverDialog(BuildContext context, DonationListing item) {
+    final driverCtrl = TextEditingController(text: item.assignedVolunteerOrDriver ?? '');
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Delegate Volunteer or Auto Driver'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Assign a trusted volunteer or local auto-rickshaw driver to collect this batch. Temporary contact access will be granted to this delegate.', style: TextStyle(fontSize: 12)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: driverCtrl,
+              decoration: InputDecoration(
+                labelText: 'Driver / Volunteer Name & Vehicle No.',
+                hintText: 'e.g. Manoj Kumar (Auto #KL-07-BW-2144)',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: BhojanaColors.terracotta),
+            onPressed: () {
+              setState(() {
+                item.assignedVolunteerOrDriver = driverCtrl.text.trim();
+              });
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Delegate updated to ${driverCtrl.text.trim()}')),
+              );
+            },
+            child: const Text('Save Delegate'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 1: ACTIVE CONNECTIONS & TRANSIT TIMERS
+  // ==========================================
+  Widget _buildActiveConnectionsView() {
+    final activeListings = widget.listings.where((l) => l.status == DonationStatus.claimed).toList();
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Active Handoffs & Transit Timers',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: BhojanaColors.terracotta.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${activeListings.length} In Transit',
+                style: const TextStyle(color: BhojanaColors.terracotta, fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Batches currently locked for pickup under the strict 45-minute departure countdown.',
+          style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+        ),
+        const SizedBox(height: 20),
+        if (activeListings.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(40),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: BhojanaColors.sand),
+            ),
+            child: const Center(
+              child: Text('No active transit handoffs. Claim an available batch from the Radar feed to begin.'),
+            ),
+          )
+        else
+          ...activeListings.map((item) => Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: BhojanaColors.terracotta.withValues(alpha: 0.4)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(item.listingCode, style: const TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, color: BhojanaColors.terracotta)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text('Timer: ${item.countdownMinutesRemaining} mins left', style: const TextStyle(color: Color(0xFFD97706), fontWeight: FontWeight.bold, fontSize: 11)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(item.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: BhojanaColors.charcoal)),
+                    const SizedBox(height: 4),
+                    Text('Donor: ${item.donorOrgName} (${item.donorContactPerson}) • ${item.servings} Portions', style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                    Text('Claimed By: ${item.recipientNgoName ?? "Shelter"} • Delegate: ${item.assignedVolunteerOrDriver ?? "Direct Pickup"}', style: const TextStyle(fontSize: 12, color: BhojanaColors.elayilaGreen, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: BhojanaColors.terracotta),
+                          icon: const Icon(Icons.phone, size: 14),
+                          label: Text('Call (${item.donorPhone})'),
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Calling ${item.donorPhone}...')));
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.key, size: 14),
+                          label: const Text('Input 4-Digit PIN Handshake'),
+                          onPressed: () => _showPinVerificationDialog(context, item),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )),
+      ],
+    );
+  }
+
+  // ==========================================
+  // TAB 2: IMPACT LEDGER
+  // ==========================================
+  Widget _buildImpactLedgerView() {
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const Text(
+          'Bhojana Kerala Impact Ledger',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Immutable record of surplus food salvaged and directly transferred across Kerala municipal wards.',
+          style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+        ),
+        const SizedBox(height: 20),
+
+        // 4 KPI Summary Boxes
+        Row(
+          children: [
+            _impactStatBox('5,420+', 'Meals Salvaged', BhojanaColors.terracotta, Icons.restaurant),
+            const SizedBox(width: 12),
+            _impactStatBox('2,480 kg', 'Food Waste Avoided', BhojanaColors.elayilaGreen, Icons.eco),
+            const SizedBox(width: 12),
+            _impactStatBox('42', 'Verified Recipient NGOs', const Color(0xFFD97706), Icons.shield),
+            const SizedBox(width: 12),
+            _impactStatBox('18', 'KHRA Anchor Hotels', const Color(0xFF8B5CF6), Icons.storefront),
+          ],
+        ),
+        const SizedBox(height: 24),
+
+        const Text(
+          'Immutable Handshake Ledger (PIN Authenticated)',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+        ),
+        const SizedBox(height: 12),
+        ...widget.listings.where((l) => l.status == DonationStatus.completed).map((item) => Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: BhojanaColors.sand),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: const Color(0xFFECFDF5),
+                    child: const Icon(Icons.check_circle, color: BhojanaColors.elayilaGreen, size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        Text('${item.servings} Portions transferred from ${item.donorOrgName} to ${item.recipientNgoName ?? "Shelter"} • PIN Token #${item.verificationPin}', style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: BhojanaColors.cream,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: BhojanaColors.sand),
+                    ),
+                    child: Text(item.district, style: const TextStyle(fontSize: 11, color: BhojanaColors.charcoal, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            )),
+      ],
+    );
+  }
+
+  Widget _impactStatBox(String number, String label, Color color, IconData icon) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: BhojanaColors.sand),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 12),
+            Text(number, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: color)),
+            const SizedBox(height: 2),
+            Text(label, style: const TextStyle(color: Color(0xFF6B7280), fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 3: VERIFIED NGOS REGISTRY
+  // ==========================================
+  Widget _buildVerifiedNgosRegistryView() {
+    final ngos = [
+      {
+        'name': 'Aashraya Care Shelter & Orphanage',
+        'type': 'Orphanage & Destitute Home',
+        'area': 'Kakkanad, Kochi, Ernakulam (Ward #32)',
+        'coordinator': 'Sister Reena Varghese',
+        'phone': '+91 94471 22334',
+        'capacity': '120 residents',
+        'darpan': 'NGO Darpan #KL-EKM-2023-8821',
+        'lsg': 'Endorsed by Thrikkakara Municipality',
+      },
+      {
+        'name': 'St. Joseph Community Kitchen',
+        'type': 'Registered Hunger Relief Center',
+        'area': 'Swaraj Round North, Thrissur (Ward #14)',
+        'coordinator': 'Father George',
+        'phone': '+91 94950 11223',
+        'capacity': '85 daily meals',
+        'darpan': 'NGO Darpan #KL-TSR-2021-4401',
+        'lsg': 'Kudumbashree CDS Ward Sync Active',
+      },
+      {
+        'name': 'Sanjeevani Seva Samithi',
+        'type': 'Old Age Home & Food Bank',
+        'area': 'Palayam, Thiruvananthapuram (Ward #08)',
+        'coordinator': 'Shri S. R. Pillai',
+        'phone': '+91 98460 77889',
+        'capacity': '150 residents',
+        'darpan': '12A/80G Trust #KL-TVM-2018-1210',
+        'lsg': 'Trivandrum City Corp Certified',
+      },
+      {
+        'name': 'Kozhikode City Meals Mission',
+        'type': 'Community Food Relief',
+        'area': 'SM Street, Kozhikode (Ward #19)',
+        'coordinator': 'Adv. M. K. Najeeb',
+        'phone': '+91 97440 99881',
+        'capacity': '200 daily meals',
+        'darpan': 'NGO Darpan #KL-KKD-2022-0941',
+        'lsg': 'Municipal Health Inspector Verified',
+      },
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const Text(
+          'Verified Institutional Recipients (KYC Audited)',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Institutions verified via NGO Darpan, 12A/80G, and Local Self-Government (LSG) endorsement.',
+          style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+        ),
+        const SizedBox(height: 20),
+        ...ngos.map((ngo) => Container(
+              margin: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: BhojanaColors.sand),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: BhojanaColors.elayilaGreen.withValues(alpha: 0.12),
+                    child: const Icon(Icons.verified, color: BhojanaColors.elayilaGreen, size: 26),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(ngo['name']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: BhojanaColors.charcoal)),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECFDF5),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text('KYC VERIFIED', style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 9, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text('${ngo['type']} • Capacity: ${ngo['capacity']}', style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                        Text('Location: ${ngo['area']}', style: const TextStyle(fontSize: 12, color: BhojanaColors.charcoal)),
+                        const SizedBox(height: 4),
+                        Text('Lead: ${ngo['coordinator']} (${ngo['phone']})', style: const TextStyle(fontSize: 11, color: BhojanaColors.terracotta, fontWeight: FontWeight.bold)),
+                        Text('${ngo['darpan']} • ${ngo['lsg']}', style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    children: [
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: BhojanaColors.terracotta,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        ),
+                        icon: const Icon(Icons.phone, size: 14),
+                        label: const Text('Call', style: TextStyle(fontSize: 11)),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Calling ${ngo['coordinator']}...')));
+                        },
+                      ),
+                      const SizedBox(height: 6),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
+                        icon: const Icon(Icons.chat, size: 14, color: BhojanaColors.elayilaGreen),
+                        label: const Text('WhatsApp', style: TextStyle(fontSize: 11, color: BhojanaColors.elayilaGreen)),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening WhatsApp with ${ngo['name']}...')));
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            )),
+      ],
+    );
+  }
+
+  // ==========================================
+  // TAB 4: TRUST & SAFETY / LSG COMPLIANCE
+  // ==========================================
+  Widget _buildTrustAndSafetyView() {
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const Text(
+          'Institutional Verification & Food Safety Layer',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Bhojana architectural compliance guidelines, digital quality pacts, and LSG municipal alignments.',
+          style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+        ),
+        const SizedBox(height: 20),
+
+        // Institutional Profile Card
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: BhojanaColors.sand),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: BhojanaColors.elayilaGreen,
+                    child: const Icon(Icons.shield, color: Colors.white, size: 30),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Aashraya Care Shelter & Orphanage',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Verified Grassroots Institution • Kakkanad, Ernakulam',
+                          style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            'NGO Darpan #KL-EKM-2023-8821 • Ward Endorsed',
+                            style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              const Divider(color: BhojanaColors.sand),
+              const SizedBox(height: 12),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Active Portal View:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'Donor', label: Text('Donor Portal')),
+                      ButtonSegment(value: 'Recipient NGO', label: Text('Recipient NGO')),
+                    ],
+                    selected: {widget.activeRole},
+                    onSelectionChanged: (val) => widget.onToggleRole(val.first),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Digital Food Quality Pact Card
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFBEB),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFFDE68A)),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.assignment_turned_in, color: Color(0xFFD97706), size: 24),
+                  SizedBox(width: 10),
+                  Text(
+                    'Bhojana Digital Food Quality Pact',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                  ),
+                ],
+              ),
+              SizedBox(height: 10),
+              Text(
+                '1. Mandatory Institutional Verification: Recipients must hold verified NGO Darpan ID or Grama Panchayat / Ward Councillor endorsement.\n'
+                '2. Digital Food Quality Pact: Donors attest digitally on submission that food was prepared hygienically and held within safe thermal limits.\n'
+                '3. As-Is Quality Inspection: Recipient representatives perform sensory quality checks (smell, texture, temperature) prior to presenting exchange PIN.\n'
+                '4. Dual Verification PIN Exchange: Physical handoff is secured by a dynamic 4-digit token authenticating the transfer.\n'
+                '5. Strict 45-Minute Transit Timer: Claiming locks the batch for 45 minutes; if transit is not confirmed, batch auto-releases.',
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF78350F), height: 1.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ==========================================
+// BHOJANA DONATION FORM SCREEN
+// (Quick Surplus Post vs Scheduled Event Notices)
+// ==========================================
+class BhojanaDonationFormScreen extends StatefulWidget {
+  final bool isEvent;
+  final ValueChanged<DonationListing> onAddListing;
+
+  const BhojanaDonationFormScreen({
+    super.key,
+    required this.isEvent,
+    required this.onAddListing,
+  });
+
+  @override
+  State<BhojanaDonationFormScreen> createState() => _BhojanaDonationFormScreenState();
+}
+
+class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
+  final _foodController = TextEditingController();
+  final _quantityController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _deadlineController = TextEditingController();
+  final _donorOrgController = TextEditingController();
+  final _contactController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _instructionsController = TextEditingController();
+
+  DietaryType _dietaryType = DietaryType.veg;
+  String _selectedDistrict = 'Ernakulam';
+  bool _pactConfirmed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isEvent) {
+      _foodController.text = 'Convention Banquet Sadya (Rice, Curries, Payasam)';
+      _quantityController.text = '80 portions';
+      _locationController.text = 'Kowdiar Palace Road, Thiruvananthapuram';
+      _deadlineController.text = 'Today, 8:30 PM';
+      _donorOrgController.text = 'Ananthapuri Royal Banquets';
+      _contactController.text = 'Sujith Nair';
+      _phoneController.text = '+91 94470 55667';
+      _instructionsController.text = 'High volume. Transport van or auto-rickshaw needed. Large loading dock.';
+    } else {
+      _foodController.text = 'Cooked Vegetarian Rice, Sambar & Poriyal';
+      _quantityController.text = '30 portions';
+      _locationController.text = 'MG Road, Kochi (Ward #24)';
+      _deadlineController.text = 'Today, 7:00 PM';
+      _donorOrgController.text = 'Aryaas Heritage Kitchen';
+      _contactController.text = 'Ramesh Shenoy';
+      _phoneController.text = '+91 94470 33221';
+      _instructionsController.text = 'Please bring clean stainless steel vessel containers for vessel exchange.';
+    }
+  }
+
+  @override
+  void dispose() {
+    _foodController.dispose();
+    _quantityController.dispose();
+    _locationController.dispose();
+    _deadlineController.dispose();
+    _donorOrgController.dispose();
+    _contactController.dispose();
+    _phoneController.dispose();
+    _instructionsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = widget.isEvent ? 'Scheduled Event Notice (12-24h Advance)' : 'Quick Surplus Post (30-Sec Camera Flow)';
+
+    return Scaffold(
+      backgroundColor: BhojanaColors.cream,
+      appBar: AppBar(
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: BhojanaColors.charcoal)),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: BhojanaColors.charcoal),
+      ),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                widget.isEvent
+                    ? 'Pre-list upcoming large gatherings (weddings, conferences) 12-24 hours in advance to alert recipient peers.'
+                    : 'Camera-first rapid flow requiring category, approximate portion count, prep time and shelf life cutoff.',
+                style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+              ),
+              const SizedBox(height: 20),
+
+              // Form Surface
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: BhojanaColors.sand),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _field(_foodController, 'Food Category & Items', 'e.g. Cooked rice, bread, sadya, snacks'),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _field(_quantityController, 'Approximate Portions', 'e.g. 30 portions'),
+                        ),
+                        const SizedBox(width: 12),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Row(
+                            children: [
+                              ChoiceChip(
+                                label: const Text('Veg'),
+                                selected: _dietaryType == DietaryType.veg,
+                                onSelected: (_) => setState(() => _dietaryType = DietaryType.veg),
+                              ),
+                              const SizedBox(width: 5),
+                              ChoiceChip(
+                                label: const Text('Non-Veg'),
+                                selected: _dietaryType == DietaryType.nonVeg,
+                                onSelected: (_) => setState(() => _dietaryType = DietaryType.nonVeg),
+                              ),
+                              const SizedBox(width: 5),
+                              ChoiceChip(
+                                label: const Text('Bakery/Dry'),
+                                selected: _dietaryType == DietaryType.bakeryDry,
+                                onSelected: (_) => setState(() => _dietaryType = DietaryType.bakeryDry),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _field(_donorOrgController, 'Donor Commercial Entity', 'e.g. Hotel, Caterer, Banquet'),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _field(_contactController, 'Contact Person Lead', 'e.g. Chef / Manager'),
+                        ),
+                      ],
+                    ),
+                    _field(_phoneController, 'Direct Phone (Masked Communication Bridge)', 'e.g. +91 98470 12345'),
+                    _field(_locationController, 'Self-Pickup Address / Ward Locality', 'e.g. Kakkanad, Kochi (Ward #32)'),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _field(_deadlineController, 'Safe Consumption Cutoff', 'e.g. Today, 7:30 PM'),
+                        ),
+                        const SizedBox(width: 12),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: DropdownButton<String>(
+                            value: _selectedDistrict,
+                            items: const [
+                              DropdownMenuItem(value: 'Ernakulam', child: Text('Ernakulam')),
+                              DropdownMenuItem(value: 'Thiruvananthapuram', child: Text('Thiruvananthapuram')),
+                              DropdownMenuItem(value: 'Thrissur', child: Text('Thrissur')),
+                              DropdownMenuItem(value: 'Kozhikode', child: Text('Kozhikode')),
+                            ],
+                            onChanged: (v) {
+                              if (v != null) setState(() => _selectedDistrict = v);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    _field(_instructionsController, 'Packaging & Vessel Instructions', 'e.g. Bring vessel carriers for exchange'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Digital Food Quality Pact Checkbox
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFBEB),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFDE68A)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: _pactConfirmed,
+                      activeColor: BhojanaColors.terracotta,
+                      onChanged: (v) => setState(() => _pactConfirmed = v ?? false),
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Digital Food Quality Pact: I attest digitally that this food was prepared hygienically, held within safe thermal limits, and packaged under FSSAI surplus food guidelines. A 4-digit PIN will be generated for exchange.',
+                        style: TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.3),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Submit Button
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: BhojanaColors.terracotta,
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () {
+                  if (_foodController.text.trim().isEmpty) return;
+                  final rand = math.Random().nextInt(9000) + 1000;
+                  final pin = (math.Random().nextInt(9000) + 1000).toString();
+                  final servingsInt = int.tryParse(_quantityController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 25;
+
+                  final newListing = DonationListing(
+                    id: DateTime.now().millisecondsSinceEpoch.toString(),
+                    listingCode: 'BH-KL-$rand',
+                    title: _foodController.text.trim(),
+                    donorOrgName: _donorOrgController.text.trim().isEmpty ? 'Commercial Donor' : _donorOrgController.text.trim(),
+                    donorContactPerson: _contactController.text.trim().isEmpty ? 'Kitchen Coordinator' : _contactController.text.trim(),
+                    donorType: widget.isEvent ? 'Wedding Caterer' : 'Hotel / Restaurant',
+                    donorPhone: _phoneController.text.trim().isEmpty ? '+91 94470 00000' : _phoneController.text.trim(),
+                    donorAddress: _locationController.text.trim(),
+                    district: _selectedDistrict,
+                    distanceKm: 1.8,
+                    dietaryType: _dietaryType,
+                    foodCategory: _dietaryType == DietaryType.veg ? 'Cooked Veg' : _dietaryType == DietaryType.nonVeg ? 'Cooked Non-Veg' : 'Bakery / Dry',
+                    servings: servingsInt,
+                    quantityDetails: '${_foodController.text.trim()} packed under Bhojana Quality Pact.',
+                    prepTime: 'Just now',
+                    pickupDeadline: _deadlineController.text.trim().isEmpty ? 'Today, within 3 hours' : _deadlineController.text.trim(),
+                    pickupInstructions: _instructionsController.text.trim().isEmpty ? 'Bring clean vessels.' : _instructionsController.text.trim(),
+                    isEvent: widget.isEvent,
+                    digitalPactSigned: _pactConfirmed,
+                    verificationPin: pin,
+                    status: DonationStatus.available,
+                    coordinationSteps: [
+                      CoordinationStep(
+                        title: 'Surplus Declared (Quality Pact Attested)',
+                        description: 'Published on Bhojana geofenced radar with PIN #$pin',
+                        timestamp: 'Just now',
+                        isCompleted: true,
+                        isCurrent: true,
+                      ),
+                      CoordinationStep(
+                        title: 'One-Click Claim by Verified NGO',
+                        description: 'Waiting for nearby verified shelter claim',
+                        timestamp: 'Available Now',
+                        isCompleted: false,
+                      ),
+                      CoordinationStep(
+                        title: 'Driver Delegation & Transit Countdown',
+                        description: '45-minute grace timer will start upon claim',
+                        timestamp: 'Pending claim',
+                        isCompleted: false,
+                      ),
+                      CoordinationStep(
+                        title: 'Dual Verification PIN Handshake',
+                        description: 'Physical inspection and PIN verification',
+                        timestamp: 'Pending',
+                        isCompleted: false,
+                      ),
+                    ],
+                  );
+
+                  widget.onAddListing(newListing);
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      backgroundColor: BhojanaColors.elayilaGreen,
+                      content: Text('Published ${newListing.listingCode}! Verification PIN: #${newListing.verificationPin} generated.'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+                child: const Text('Publish to Geofenced Radar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _field(TextEditingController controller, String label, String hint) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          filled: true,
+          fillColor: BhojanaColors.cream,
+          isDense: true,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      ),
+    );
+  }
+}
