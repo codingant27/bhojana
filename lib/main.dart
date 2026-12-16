@@ -89,7 +89,7 @@ class BhojanaApp extends StatefulWidget {
 
 class _BhojanaAppState extends State<BhojanaApp> {
   bool _isMalayalam = false;
-  String _activeRole = 'Recipient NGO'; // 'Donor' or 'Recipient NGO'
+  String _activeRole = 'Community Receiver'; // 'Donor' or 'Community Receiver'
 
   final List<DonationListing> _listings = [
     DonationListing(
@@ -176,8 +176,8 @@ class _BhojanaAppState extends State<BhojanaApp> {
           isCurrent: true,
         ),
         CoordinationStep(
-          title: 'One-Click Claim by Verified NGO',
-          description: 'Awaiting verified shelter within geofenced radius',
+          title: 'One-Click Claim by Verified Receiver',
+          description: 'Awaiting verified community receiver or citizen within geofenced radius',
           timestamp: 'Available Now',
           isCompleted: false,
         ),
@@ -393,7 +393,9 @@ class BhojanaDashboardScreen extends StatefulWidget {
 }
 
 class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
-  int _activeNav = 0; // 0: Live Feed / Radar, 1: Active Connections, 2: Impact Ledger, 3: Verified NGOs, 4: Trust & Safety
+  int _activeNav = 0; // 0: Live Feed / Radar, 1: Active Handoffs, 2: Leaderboard & Rewards, 3: Impact Ledger, 4: Verified Receivers, 5: Trust & Safety
+  int _leaderboardTabIndex = 0; // 0: Top Donors, 1: Top Receivers & Citizens
+  int _userKarmaBalance = 1240; // Bhojana Karma Credits Balance
   String _filterStatus = 'All';
   String _selectedDistrict = 'All Kerala';
   double _maxDistanceFilter = 10.0; // Proximity Radar: 3km, 5km, 10km, 25km (All)
@@ -418,7 +420,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
 
   void _openProfile() {
     setState(() {
-      _activeNav = 4;
+      _activeNav = 5;
     });
   }
 
@@ -470,10 +472,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       case 1:
         return _buildActiveConnectionsView();
       case 2:
-        return _buildImpactLedgerView();
+        return _buildLeaderboardAndRewardsView();
       case 3:
-        return _buildVerifiedNgosRegistryView();
+        return _buildImpactLedgerView();
       case 4:
+        return _buildVerifiedReceiversRegistryView();
+      case 5:
         return _buildTrustAndSafetyView();
       case 0:
       default:
@@ -559,9 +563,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           // Menu Navigation
           _sidebarItem(0, Icons.radar_outlined, Icons.radar, 'Surplus Radar', '${widget.listings.length}'),
           _sidebarItem(1, Icons.timer_outlined, Icons.timer, 'Active Handoffs', '${widget.listings.where((l) => l.status == DonationStatus.claimed).length}'),
-          _sidebarItem(2, Icons.balance_outlined, Icons.balance, 'Impact Ledger', 'Kerala'),
-          _sidebarItem(3, Icons.shield_outlined, Icons.shield, 'Verified NGOs', 'KYC'),
-          _sidebarItem(4, Icons.health_and_safety_outlined, Icons.health_and_safety, 'Trust & Safety', 'FSSAI'),
+          _sidebarItem(2, Icons.emoji_events_outlined, Icons.emoji_events, 'Leaderboard & Rewards', 'Karma'),
+          _sidebarItem(3, Icons.balance_outlined, Icons.balance, 'Impact Ledger', 'Kerala'),
+          _sidebarItem(4, Icons.people_outline, Icons.people, 'Verified Receivers', 'Citizens'),
+          _sidebarItem(5, Icons.health_and_safety_outlined, Icons.health_and_safety, 'Trust & Safety', 'FSSAI'),
 
           const Spacer(),
 
@@ -635,7 +640,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 ),
                 InkWell(
                   onTap: () {
-                    widget.onToggleRole(widget.activeRole == 'Donor' ? 'Recipient NGO' : 'Donor');
+                    widget.onToggleRole(widget.activeRole == 'Donor' ? 'Community Receiver' : 'Donor');
                   },
                   child: const Tooltip(
                     message: 'Switch Role',
@@ -794,13 +799,13 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
 
           // Profile Avatar Icon
           IconButton(
-            tooltip: 'Institutional KYC & Trust Profile',
+            tooltip: 'Decentralized KYC & Trust Profile',
             icon: CircleAvatar(
               radius: 18,
-              backgroundColor: _activeNav == 4 ? BhojanaColors.terracotta : BhojanaColors.sand,
+              backgroundColor: _activeNav == 5 ? BhojanaColors.terracotta : BhojanaColors.sand,
               child: Icon(
                 Icons.account_circle,
-                color: _activeNav == 4 ? Colors.white : BhojanaColors.charcoal,
+                color: _activeNav == 5 ? Colors.white : BhojanaColors.charcoal,
                 size: 22,
               ),
             ),
@@ -1823,15 +1828,9 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           ...item.coordinationSteps.map((step) => _buildCoordinationStepItem(step)),
           const SizedBox(height: 14),
           if (isAvailable) ...[
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: BhojanaColors.terracotta,
-                minimumSize: const Size.fromHeight(44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              icon: const Icon(Icons.lock_clock, size: 18),
-              label: const Text('One-Click Claim (Lock for 45 Mins)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              onPressed: () => _showClaimDialog(context, item),
+            BhojanaHoldToConfirmButton(
+              label: 'Hold to Claim (Lock for 45 Mins)',
+              onConfirmed: () => _showClaimDialog(context, item),
             ),
           ] else if (isClaimed) ...[
             FilledButton.icon(
@@ -1909,10 +1908,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   }
 
   void _showClaimDialog(BuildContext context, DonationListing item) {
-    final ngoNameCtrl = TextEditingController(text: 'Aashraya Care Shelter & Orphanage');
-    final contactPersonCtrl = TextEditingController(text: 'Sister Reena Varghese');
-    final phoneCtrl = TextEditingController(text: '+91 94471 22334');
-    final driverCtrl = TextEditingController(text: 'Manoj Kumar (Auto #KL-07-BW-2144)');
+    final recipientNameCtrl = TextEditingController(text: 'Anish Kumar (Community Volunteer)');
+    final contactPersonCtrl = TextEditingController(text: 'Anish Kumar');
+    final phoneCtrl = TextEditingController(text: '+91 98461 44552');
+    final driverCtrl = TextEditingController(text: 'Auto Carrier #KL-07-BW-2144');
 
     showDialog(
       context: context,
@@ -1946,17 +1945,18 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text('Recipient NGO / Home Name:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              const Text('Recipient / Citizen / Shelter / Volunteer Name:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               const SizedBox(height: 6),
               TextField(
-                controller: ngoNameCtrl,
+                controller: recipientNameCtrl,
                 decoration: InputDecoration(
+                  hintText: 'e.g. Family Name, Citizen Name, Volunteer, or Shelter',
                   isDense: true,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               ),
               const SizedBox(height: 10),
-              const Text('Coordinator Name & Phone:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              const Text('Coordinator / Receiver Phone:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -1982,12 +1982,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              const Text('Optional Driver / Volunteer Delegation:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              const Text('Optional Vehicle / Self-Pickup Note:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               const SizedBox(height: 6),
               TextField(
                 controller: driverCtrl,
                 decoration: InputDecoration(
-                  hintText: 'e.g. Driver Name & Auto Vehicle #',
+                  hintText: 'e.g. Scooter / Auto #KL-07-BW-2144 / Foot Walking',
                   isDense: true,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
@@ -2005,7 +2005,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             onPressed: () {
               widget.onClaimListing(
                 item.id,
-                ngoNameCtrl.text.trim(),
+                recipientNameCtrl.text.trim(),
                 contactPersonCtrl.text.trim(),
                 phoneCtrl.text.trim(),
                 driverCtrl.text.trim().isEmpty ? null : driverCtrl.text.trim(),
@@ -2014,7 +2014,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   backgroundColor: BhojanaColors.elayilaGreen,
-                  content: Text('Claim Locked! 45-min transit timer active for ${item.donorOrgName}.'),
+                  content: Text('Claim Locked! 45-min transit timer active. +50 Bhojana Karma credits pending verified completion.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -2269,7 +2269,760 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   }
 
   // ==========================================
-  // TAB 2: IMPACT LEDGER
+  // TAB 2: LEADERBOARD & REWARDS CATALOG
+  // ==========================================
+  Widget _buildLeaderboardAndRewardsView() {
+    final topDonors = [
+      LeaderboardEntry(
+        rank: 1,
+        name: 'Grand Hyatt Kochi Bolgatty',
+        role: 'Hotel / Convention Anchor',
+        location: 'Bolgatty Island, Ernakulam',
+        mealsSalvaged: 1420,
+        karmaScore: 4850,
+        badge: 'സ്വർണ്ണ ദാതാവ് (Gold Hero)',
+        verifiedStatus: 'FSSAI Zero-Waste Green Seal',
+      ),
+      LeaderboardEntry(
+        rank: 2,
+        name: 'Paragon Restaurant Kozhikode',
+        role: 'Heritage Dining Lead',
+        location: 'Mavoor Road, Kozhikode',
+        mealsSalvaged: 1180,
+        karmaScore: 3920,
+        badge: 'രജത ദാതാവ് (Silver Hero)',
+        verifiedStatus: 'KHRA Quality Anchor',
+      ),
+      LeaderboardEntry(
+        rank: 3,
+        name: 'Malabar Palace Dining',
+        role: 'Commercial Kitchen',
+        location: 'Swaraj Round South, Thrissur',
+        mealsSalvaged: 940,
+        karmaScore: 3100,
+        badge: 'വെങ്കല ദാതാവ് (Bronze Hero)',
+        verifiedStatus: 'LSG Municipal Certified',
+      ),
+      LeaderboardEntry(
+        rank: 4,
+        name: 'Gokulam Convention Center',
+        role: 'Wedding & Event Caterer',
+        location: 'Aluva, Ernakulam',
+        mealsSalvaged: 820,
+        karmaScore: 2750,
+        badge: 'ഹരിത പങ്കാളി (Green Partner)',
+        verifiedStatus: 'Pre-Listing Verified',
+      ),
+      LeaderboardEntry(
+        rank: 5,
+        name: 'Lulu Hypermarket Fresh Deli',
+        role: 'Retail Food Bank',
+        location: 'Edappally, Kochi',
+        mealsSalvaged: 760,
+        karmaScore: 2400,
+        badge: 'ഹരിത പങ്കാളി (Green Partner)',
+        verifiedStatus: 'Daily Audit Passed',
+      ),
+    ];
+
+    final topReceivers = [
+      LeaderboardEntry(
+        rank: 1,
+        name: 'Anish Kumar & Auto Drivers Union',
+        role: 'Community Volunteer Transport',
+        location: 'Kakkanad Ward #32, Ernakulam',
+        mealsSalvaged: 34,
+        karmaScore: 3450,
+        badge: 'ഹരിത കർമ്മനായകൻ (Gold Salvager)',
+        verifiedStatus: 'LSG Disaster Volunteer ID',
+      ),
+      LeaderboardEntry(
+        rank: 2,
+        name: 'Aashraya Care Shelter & Orphanage',
+        role: 'Destitute Shelter & Kitchen',
+        location: 'Thrikkakara Ward #18, Kochi',
+        mealsSalvaged: 28,
+        karmaScore: 2980,
+        badge: 'രജത സേവകൻ (Silver Caregiver)',
+        verifiedStatus: 'NGO Darpan #KL-EKM-2023-8821',
+      ),
+      LeaderboardEntry(
+        rank: 3,
+        name: 'Priya Nair & Ward #12 Citizen Squad',
+        role: 'Kudumbashree Family Network',
+        location: 'Kaloor, Ernakulam',
+        mealsSalvaged: 24,
+        karmaScore: 2520,
+        badge: 'വെങ്കല വീരൻ (Bronze Squad)',
+        verifiedStatus: 'Kudumbashree CDS Verified',
+      ),
+      LeaderboardEntry(
+        rank: 4,
+        name: 'St. Joseph Community Kitchen',
+        role: 'Registered Hunger Relief',
+        location: 'Swaraj Round North, Thrissur',
+        mealsSalvaged: 21,
+        karmaScore: 2210,
+        badge: 'സജീവ സേവകൻ (Community Hero)',
+        verifiedStatus: 'NGO Darpan #KL-TSR-2021-4401',
+      ),
+      LeaderboardEntry(
+        rank: 5,
+        name: 'Cochin Univ Students Relief Cell',
+        role: 'Student Volunteers & Youth Relief',
+        location: 'Kalamassery Ward #21, Kochi',
+        mealsSalvaged: 19,
+        karmaScore: 1950,
+        badge: 'സജീവ സേവകൻ (Youth Force)',
+        verifiedStatus: 'CUSAT Student Welfare Cell',
+      ),
+    ];
+
+    final rewards = [
+      KarmaReward(
+        id: 'r1',
+        title: '15% Partner Dining & Bakery Voucher',
+        provider: 'Kerala Hotel & Restaurant Association (KHRA)',
+        description: 'Redeemable across 45+ partner restaurants, bakeries, and cafes in Ernakulam, Thrissur & Kozhikode.',
+        pointsCost: 300,
+        iconName: 'restaurant',
+        category: 'Dining Discount',
+      ),
+      KarmaReward(
+        id: 'r2',
+        title: 'FSSAI Zero-Waste Green Seal (Storefront)',
+        provider: 'Food Safety and Standards Authority of India (FSSAI)',
+        description: 'Official digital verified badge for app profiles and physical window decal certifying zero-waste surplus diversion.',
+        pointsCost: 1000,
+        iconName: 'verified',
+        category: 'FSSAI Seal',
+      ),
+      KarmaReward(
+        id: 'r3',
+        title: '80G Tax Exemption Impact Statement',
+        provider: 'Bhojana Decentralized Relief Trust',
+        description: 'Digitally signed tax impact certificate declaring market valuation of meals donated for financial audit & 80G benefit.',
+        pointsCost: 500,
+        iconName: 'description',
+        category: 'Tax Benefit',
+      ),
+      KarmaReward(
+        id: 'r4',
+        title: 'Kerala LSG Ward Hero Commendation',
+        provider: 'Local Self-Government Dept (Grama Panchayat / Municipality)',
+        description: 'Official civic honor certificate signed by Municipal Ward Councillor recognizing active surplus food salvaging.',
+        pointsCost: 400,
+        iconName: 'military_tech',
+        category: 'Ward Recognition',
+      ),
+      KarmaReward(
+        id: 'r5',
+        title: '5kg Organic Soil & Bio-Compost Bag',
+        provider: 'Clean Kerala Mission & Decentralized Composting Hubs',
+        description: 'Collect a complimentary 5kg nutrient-rich bio-compost bag from your local ward agricultural center for home gardens.',
+        pointsCost: 200,
+        iconName: 'eco',
+        category: 'Eco Compost',
+      ),
+      KarmaReward(
+        id: 'r6',
+        title: 'Community Grocery Mart Coupon (₹250)',
+        provider: 'Supplyco & Kudumbashree Community Marts',
+        description: 'Direct discount on rice, lentils, and daily groceries at Kudumbashree or Supplyco outlets across all Kerala districts.',
+        pointsCost: 600,
+        iconName: 'shopping_bag',
+        category: 'Grocery Voucher',
+      ),
+    ];
+
+    IconData getRewardIcon(String iconName) {
+      switch (iconName) {
+        case 'restaurant':
+          return Icons.restaurant;
+        case 'verified':
+          return Icons.verified;
+        case 'description':
+          return Icons.description;
+        case 'military_tech':
+          return Icons.military_tech;
+        case 'eco':
+          return Icons.eco;
+        case 'shopping_bag':
+        default:
+          return Icons.shopping_bag;
+      }
+    }
+
+    final activeLeaderboard = _leaderboardTabIndex == 0 ? topDonors : topReceivers;
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        // 1. Header
+        const Text(
+          'Bhojana Karma Credits & Community Leaderboard',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Earn Karma credits for punctual pickups, verified handoffs, and zero food waste. Redeem for dining discounts, tax impact certificates, and LSG honors.',
+          style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+        ),
+        const SizedBox(height: 20),
+
+        // 2. Karma Credits Wallet Card
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF141814), Color(0xFF1E281E)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: BhojanaColors.elayilaGreen.withValues(alpha: 0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.workspace_premium, color: Color(0xFFFBBF24), size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'YOUR BHOJANA KARMA BALANCE',
+                        style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.8),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: BhojanaColors.elayilaGreen.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFF34D399)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.eco, color: Color(0xFF34D399), size: 12),
+                        SizedBox(width: 4),
+                        Text(
+                          'Level 4: ഹരിത കർമ്മവീരൻ (Green Hero)',
+                          style: TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '$_userKarmaBalance',
+                    style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.5),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Karma Credits',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFD1D5DB)),
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: BhojanaColors.terracotta,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    icon: const Icon(Icons.redeem, size: 14),
+                    label: const Text('Redeem Rewards', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Scroll below to browse and claim eligible partner dining discounts, tax statements, and green certificates.'),
+                          backgroundColor: BhojanaColors.elayilaGreen,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(color: Color(0xFF2E382E), height: 1),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _karmaMiniStat('+240', 'Earned this Month', Icons.arrow_upward, const Color(0xFF34D399)),
+                  const SizedBox(width: 14),
+                  _karmaMiniStat('18 Batches', 'Salvaged & Handed Over', Icons.restaurant, const Color(0xFFFBBF24)),
+                  const SizedBox(width: 14),
+                  _karmaMiniStat('100%', '45-Min Punctuality', Icons.timer, const Color(0xFF60A5FA)),
+                  const SizedBox(width: 14),
+                  _karmaMiniStat('Zero Waste', 'Penalty Ratio', Icons.shield, const Color(0xFFA78BFA)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E241E),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF2E382E)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline, color: Color(0xFF9CA3AF), size: 14),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Rules: +100 Karma per surplus batch donated • +50 Karma per punctual claim & PIN handshake • +25 Karma for sensory inspection confirmation.',
+                        style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 28),
+
+        // 3. Leaderboard Controls & Toggle
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Kerala Municipal Leaderboard',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                ),
+                Text(
+                  _leaderboardTabIndex == 0 ? 'Monthly rankings of top commercial surplus donors' : 'Monthly rankings of top receivers, citizen squads & volunteers',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                ),
+              ],
+            ),
+            SegmentedButton<int>(
+              segments: const [
+                ButtonSegment(
+                  value: 0,
+                  icon: Icon(Icons.storefront, size: 14),
+                  label: Text('Top Donors (ദാതാക്കൾ)'),
+                ),
+                ButtonSegment(
+                  value: 1,
+                  icon: Icon(Icons.volunteer_activism, size: 14),
+                  label: Text('Top Receivers (സ്വീകർത്താക്കൾ)'),
+                ),
+              ],
+              selected: {_leaderboardTabIndex},
+              onSelectionChanged: (val) {
+                setState(() => _leaderboardTabIndex = val.first);
+              },
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 14),
+
+        // Leaderboard List
+        ...activeLeaderboard.map((entry) {
+          final isTop1 = entry.rank == 1;
+          final isTop2 = entry.rank == 2;
+          final isTop3 = entry.rank == 3;
+
+          Color rankBadgeColor = isTop1
+              ? const Color(0xFFF59E0B)
+              : isTop2
+                  ? const Color(0xFF9CA3AF)
+                  : isTop3
+                      ? const Color(0xFFB45309)
+                      : BhojanaColors.charcoal;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isTop1
+                    ? const Color(0xFFFDE68A)
+                    : isTop2
+                        ? const Color(0xFFE5E7EB)
+                        : isTop3
+                            ? const Color(0xFFFED7AA)
+                            : BhojanaColors.sand,
+                width: isTop1 ? 1.5 : 1,
+              ),
+              boxShadow: [
+                if (isTop1)
+                  BoxShadow(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+              ],
+            ),
+            child: Row(
+              children: [
+                // Rank Avatar
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: rankBadgeColor.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '#${entry.rank}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        color: rankBadgeColor,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                // Title and details
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              entry.name,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFECFDF5),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              entry.verifiedStatus,
+                              style: const TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${entry.role} • ${entry.location}',
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        entry.badge,
+                        style: TextStyle(fontSize: 10, color: rankBadgeColor, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+                // Meals and Points Column
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${entry.mealsSalvaged} ${entry.role.contains("Transport") || entry.role.contains("Citizen") ? "Pickups" : "Meals"}',
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: BhojanaColors.charcoal),
+                    ),
+                    const SizedBox(height: 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star, color: Color(0xFFD97706), size: 11),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${entry.karmaScore} Karma',
+                            style: const TextStyle(color: Color(0xFFB45309), fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
+
+        const SizedBox(height: 32),
+
+        // 4. Karma Rewards & Partner Incentives Section
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Karma Rewards & Partner Incentives',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                ),
+                Text(
+                  'Redeem verified credits for partner dining discounts, FSSAI Zero-Waste seals, and civic awards',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: BhojanaColors.cream,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: BhojanaColors.sand),
+              ),
+              child: Text(
+                'Balance: $_userKarmaBalance Karma',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 14),
+
+        // Rewards Grid / Cards
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 700;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: rewards.map((reward) {
+                final canAfford = _userKarmaBalance >= reward.pointsCost;
+                final cardWidth = isWide ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
+
+                return SizedBox(
+                  width: cardWidth,
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: BhojanaColors.sand),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundColor: BhojanaColors.elayilaGreen.withValues(alpha: 0.12),
+                              child: Icon(getRewardIcon(reward.iconName), color: BhojanaColors.elayilaGreen, size: 20),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: BhojanaColors.cream,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          reward.category.toUpperCase(),
+                                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF6B7280)),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFFFBEB),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(color: const Color(0xFFFDE68A)),
+                                        ),
+                                        child: Text(
+                                          '${reward.pointsCost} Karma',
+                                          style: const TextStyle(color: Color(0xFFB45309), fontSize: 10, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    reward.title,
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Provider: ${reward.provider}',
+                                    style: const TextStyle(fontSize: 11, color: BhojanaColors.terracotta, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          reward.description,
+                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF4B5563), height: 1.35),
+                        ),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: canAfford ? BhojanaColors.terracotta : const Color(0xFF9CA3AF),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                            icon: Icon(canAfford ? Icons.check_circle_outline : Icons.lock, size: 14),
+                            label: Text(
+                              canAfford ? 'Redeem for ${reward.pointsCost} Credits' : 'Need ${reward.pointsCost - _userKarmaBalance} More Karma',
+                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                            ),
+                            onPressed: () {
+                              if (canAfford) {
+                                final voucherCode = 'BH-REWARD-${1000 + math.Random().nextInt(9000)}';
+                                setState(() {
+                                  _userKarmaBalance -= reward.pointsCost;
+                                });
+                                showDialog(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                    title: const Row(
+                                      children: [
+                                        Icon(Icons.celebration, color: BhojanaColors.terracotta, size: 24),
+                                        SizedBox(width: 8),
+                                        Text('Reward Claimed!'),
+                                      ],
+                                    ),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'You successfully redeemed "${reward.title}".',
+                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.all(14),
+                                          decoration: BoxDecoration(
+                                            color: BhojanaColors.cream,
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: BhojanaColors.sand),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              const Text('YOUR REDEMPTION VOUCHER CODE', style: TextStyle(fontSize: 9, color: Color(0xFF6B7280), letterSpacing: 0.5)),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                voucherCode,
+                                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2, color: BhojanaColors.charcoal),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                'Present at ${reward.provider}',
+                                                style: const TextStyle(fontSize: 10, color: BhojanaColors.terracotta, fontWeight: FontWeight.bold),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          'Remaining balance: $_userKarmaBalance Karma credits.',
+                                          style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                                        ),
+                                      ],
+                                    ),
+                                    actions: [
+                                      FilledButton(
+                                        style: FilledButton.styleFrom(backgroundColor: BhojanaColors.terracotta),
+                                        onPressed: () => Navigator.pop(ctx),
+                                        child: const Text('Done'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('You need ${reward.pointsCost - _userKarmaBalance} more Karma credits to redeem ${reward.title}.'),
+                                    backgroundColor: const Color(0xFFB45309),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _karmaMiniStat(String value, String label, IconData icon, Color color) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 12, color: color),
+              const SizedBox(width: 4),
+              Text(value, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(height: 1),
+          Text(label, style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 9.5)),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAB 3: IMPACT LEDGER
   // ==========================================
   Widget _buildImpactLedgerView() {
     return ListView(
@@ -2293,7 +3046,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             const SizedBox(width: 12),
             _impactStatBox('2,480 kg', 'Food Waste Avoided', BhojanaColors.elayilaGreen, Icons.eco),
             const SizedBox(width: 12),
-            _impactStatBox('42', 'Verified Recipient NGOs', const Color(0xFFD97706), Icons.shield),
+            _impactStatBox('156', 'Verified Receivers & Citizens', const Color(0xFFD97706), Icons.groups),
             const SizedBox(width: 12),
             _impactStatBox('18', 'KHRA Anchor Hotels', const Color(0xFF8B5CF6), Icons.storefront),
           ],
@@ -2326,7 +3079,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(item.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        Text('${item.servings} Portions transferred from ${item.donorOrgName} to ${item.recipientNgoName ?? "Shelter"} • PIN Token #${item.verificationPin}', style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
+                        Text('${item.servings} Portions transferred from ${item.donorOrgName} to ${item.recipientNgoName ?? "Community Receiver"} • PIN Token #${item.verificationPin}', style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280))),
                       ],
                     ),
                   ),
@@ -2370,10 +3123,32 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   }
 
   // ==========================================
-  // TAB 3: VERIFIED NGOS REGISTRY
+  // TAB 4: VERIFIED RECEIVERS & CITIZENS
   // ==========================================
-  Widget _buildVerifiedNgosRegistryView() {
-    final ngos = [
+  Widget _buildVerifiedReceiversRegistryView() {
+    final receivers = [
+      {
+        'name': 'K. Narayanan & Family',
+        'type': 'Citizen Household (4 Members)',
+        'area': 'Palarivattom, Kochi, Ernakulam (Ward #12)',
+        'coordinator': 'K. Narayanan',
+        'phone': '+91 94472 88192',
+        'capacity': '4 Family Meals',
+        'darpan': 'Kudumbashree Family Card #KL-EKM-F124',
+        'lsg': 'Ward Councillor Endorsed Citizen',
+        'badge': 'CITIZEN RECEIVER',
+      },
+      {
+        'name': 'Anish V. & Auto Drivers Rescue Union',
+        'type': 'Volunteer Transport & Rapid Relay',
+        'area': 'Infopark / Kakkanad Auto Stand (Ward #32)',
+        'coordinator': 'Anish V.',
+        'phone': '+91 98461 44552',
+        'capacity': '40-60 Portions (Auto Carrier)',
+        'darpan': 'KVD-LSG Volunteer ID #KL-VOL-2023-11',
+        'lsg': 'Thrikkakara LSG Disaster Response Volunteer',
+        'badge': 'VOLUNTEER RELAY',
+      },
       {
         'name': 'Aashraya Care Shelter & Orphanage',
         'type': 'Orphanage & Destitute Home',
@@ -2383,6 +3158,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
         'capacity': '120 residents',
         'darpan': 'NGO Darpan #KL-EKM-2023-8821',
         'lsg': 'Endorsed by Thrikkakara Municipality',
+        'badge': 'COMMUNITY SHELTER',
       },
       {
         'name': 'St. Joseph Community Kitchen',
@@ -2393,26 +3169,18 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
         'capacity': '85 daily meals',
         'darpan': 'NGO Darpan #KL-TSR-2021-4401',
         'lsg': 'Kudumbashree CDS Ward Sync Active',
+        'badge': 'COMMUNITY KITCHEN',
       },
       {
-        'name': 'Sanjeevani Seva Samithi',
-        'type': 'Old Age Home & Food Bank',
-        'area': 'Palayam, Thiruvananthapuram (Ward #08)',
-        'coordinator': 'Shri S. R. Pillai',
-        'phone': '+91 98460 77889',
-        'capacity': '150 residents',
-        'darpan': '12A/80G Trust #KL-TVM-2018-1210',
-        'lsg': 'Trivandrum City Corp Certified',
-      },
-      {
-        'name': 'Kozhikode City Meals Mission',
-        'type': 'Community Food Relief',
-        'area': 'SM Street, Kozhikode (Ward #19)',
-        'coordinator': 'Adv. M. K. Najeeb',
-        'phone': '+91 97440 99881',
-        'capacity': '200 daily meals',
-        'darpan': 'NGO Darpan #KL-KKD-2022-0941',
-        'lsg': 'Municipal Health Inspector Verified',
+        'name': 'Cochin Univ Students Night Relief Cell',
+        'type': 'Hostel Students & Evening Mess Coordination',
+        'area': 'South Kalamassery, Ernakulam (Ward #21)',
+        'coordinator': 'Rahul M. (Student Union Sec)',
+        'phone': '+91 97441 55667',
+        'capacity': '50 Students / Daily Laborers',
+        'darpan': 'Student Welfare Cell #CUSAT-SWC-89',
+        'lsg': 'Kalamassery Municipality Health Dept Verified',
+        'badge': 'STUDENT INITIATIVE',
       },
     ];
 
@@ -2420,16 +3188,16 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       padding: const EdgeInsets.all(24),
       children: [
         const Text(
-          'Verified Institutional Recipients (KYC Audited)',
+          'Verified Community Receivers & Citizen Registry',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Institutions verified via NGO Darpan, 12A/80G, and Local Self-Government (LSG) endorsement.',
+          'Common citizens, volunteer transport drivers, community kitchens, and shelters verified via LSG Ward Councillor, Kudumbashree Family ID, or NGO Darpan.',
           style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
         ),
         const SizedBox(height: 20),
-        ...ngos.map((ngo) => Container(
+        ...receivers.map((receiver) => Container(
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -2452,7 +3220,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       children: [
                         Row(
                           children: [
-                            Text(ngo['name']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: BhojanaColors.charcoal)),
+                            Text(receiver['name']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: BhojanaColors.charcoal)),
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -2460,16 +3228,16 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                 color: const Color(0xFFECFDF5),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text('KYC VERIFIED', style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 9, fontWeight: FontWeight.bold)),
+                              child: Text(receiver['badge']!, style: const TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 9, fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text('${ngo['type']} • Capacity: ${ngo['capacity']}', style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
-                        Text('Location: ${ngo['area']}', style: const TextStyle(fontSize: 12, color: BhojanaColors.charcoal)),
+                        Text('${receiver['type']} • Capacity: ${receiver['capacity']}', style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                        Text('Location: ${receiver['area']}', style: const TextStyle(fontSize: 12, color: BhojanaColors.charcoal)),
                         const SizedBox(height: 4),
-                        Text('Lead: ${ngo['coordinator']} (${ngo['phone']})', style: const TextStyle(fontSize: 11, color: BhojanaColors.terracotta, fontWeight: FontWeight.bold)),
-                        Text('${ngo['darpan']} • ${ngo['lsg']}', style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
+                        Text('Lead: ${receiver['coordinator']} (${receiver['phone']})', style: const TextStyle(fontSize: 11, color: BhojanaColors.terracotta, fontWeight: FontWeight.bold)),
+                        Text('${receiver['darpan']} • ${receiver['lsg']}', style: const TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
                       ],
                     ),
                   ),
@@ -2483,7 +3251,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                         icon: const Icon(Icons.phone, size: 14),
                         label: const Text('Call', style: TextStyle(fontSize: 11)),
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Calling ${ngo['coordinator']}...')));
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Calling ${receiver['coordinator']}...')));
                         },
                       ),
                       const SizedBox(height: 6),
@@ -2492,7 +3260,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                         icon: const Icon(Icons.chat, size: 14, color: BhojanaColors.elayilaGreen),
                         label: const Text('WhatsApp', style: TextStyle(fontSize: 11, color: BhojanaColors.elayilaGreen)),
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening WhatsApp with ${ngo['name']}...')));
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening WhatsApp with ${receiver['name']}...')));
                         },
                       ),
                     ],
@@ -2505,7 +3273,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   }
 
   // ==========================================
-  // TAB 4: TRUST & SAFETY / LSG COMPLIANCE
+  // TAB 5: TRUST & SAFETY / LSG COMPLIANCE
   // ==========================================
   Widget _buildTrustAndSafetyView() {
     return ListView(
@@ -2582,7 +3350,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   SegmentedButton<String>(
                     segments: const [
                       ButtonSegment(value: 'Donor', label: Text('Donor Portal')),
-                      ButtonSegment(value: 'Recipient NGO', label: Text('Recipient NGO')),
+                      ButtonSegment(value: 'Community Receiver', label: Text('Community Receiver')),
                     ],
                     selected: {widget.activeRole},
                     onSelectionChanged: (val) => widget.onToggleRole(val.first),
@@ -2617,7 +3385,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               SizedBox(height: 10),
               Text(
-                '1. Mandatory Institutional Verification: Recipients must hold verified NGO Darpan ID or Grama Panchayat / Ward Councillor endorsement.\n'
+                '1. Mandatory Community Verification: Receivers include citizens, families, volunteers, and shelters verified via LSG Ward Councillor, Kudumbashree Family ID, or NGO Darpan.\n'
                 '2. Digital Food Quality Pact: Donors attest digitally on submission that food was prepared hygienically and held within safe thermal limits.\n'
                 '3. As-Is Quality Inspection: Recipient representatives perform sensory quality checks (smell, texture, temperature) prior to presenting exchange PIN.\n'
                 '4. Dual Verification PIN Exchange: Physical handoff is secured by a dynamic 4-digit token authenticating the transfer.\n'
@@ -2885,8 +3653,8 @@ class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
                         isCurrent: true,
                       ),
                       CoordinationStep(
-                        title: 'One-Click Claim by Verified NGO',
-                        description: 'Waiting for nearby verified shelter claim',
+                        title: 'One-Click Claim by Verified Receiver',
+                        description: 'Waiting for nearby citizen, volunteer or shelter claim',
                         timestamp: 'Available Now',
                         isCompleted: false,
                       ),
@@ -2938,6 +3706,169 @@ class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
+    );
+  }
+}
+
+// ==========================================
+// BHOJANA HOLD-TO-CONFIRM BUTTON (MICRO-INTERACTION)
+// ==========================================
+class BhojanaHoldToConfirmButton extends StatefulWidget {
+  final VoidCallback onConfirmed;
+  final String label;
+  final IconData icon;
+  final Color baseColor;
+  final Color fillProgressColor;
+  final Duration duration;
+
+  const BhojanaHoldToConfirmButton({
+    super.key,
+    required this.onConfirmed,
+    this.label = 'Hold to Claim (Lock for 45 Mins)',
+    this.icon = Icons.lock_clock,
+    this.baseColor = BhojanaColors.terracotta,
+    this.fillProgressColor = BhojanaColors.elayilaGreen,
+    this.duration = const Duration(milliseconds: 1200),
+  });
+
+  @override
+  State<BhojanaHoldToConfirmButton> createState() => _BhojanaHoldToConfirmButtonState();
+}
+
+class _BhojanaHoldToConfirmButtonState extends State<BhojanaHoldToConfirmButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+  bool _isHolding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        widget.onConfirmed();
+        Future.delayed(const Duration(milliseconds: 250), () {
+          if (mounted) {
+            _controller.reset();
+            setState(() {
+              _isHolding = false;
+            });
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTapDown(TapDownDetails details) {
+    setState(() => _isHolding = true);
+    _controller.forward();
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    if (_controller.status != AnimationStatus.completed) {
+      _controller.reverse();
+    }
+    setState(() => _isHolding = false);
+  }
+
+  void _onTapCancel() {
+    if (_controller.status != AnimationStatus.completed) {
+      _controller.reverse();
+    }
+    setState(() => _isHolding = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GestureDetector(
+          onTapDown: _onTapDown,
+          onTapUp: _onTapUp,
+          onTapCancel: _onTapCancel,
+          child: AnimatedBuilder(
+            animation: _animation,
+            builder: (context, child) {
+              final progress = _animation.value;
+              return Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  color: widget.baseColor,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (_isHolding ? widget.fillProgressColor : widget.baseColor)
+                          .withValues(alpha: 0.35),
+                      blurRadius: _isHolding ? 14 : 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    children: [
+                      FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: progress,
+                        child: Container(
+                          color: widget.fillProgressColor,
+                        ),
+                      ),
+                      Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              progress > 0.95 ? Icons.check_circle : widget.icon,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _isHolding && progress < 0.99
+                                  ? 'Holding to Lock... ${(progress * 100).toInt()}%'
+                                  : progress >= 0.99
+                                      ? 'Claim Confirmed!'
+                                      : widget.label,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.touch_app, size: 12, color: Color(0xFF9CA3AF)),
+            SizedBox(width: 4),
+            Text(
+              'Hold 1.2s to claim • Release early to drain back (prevents accidental food locks)',
+              style: TextStyle(fontSize: 10, color: Color(0xFF6B7280), fontStyle: FontStyle.italic),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
