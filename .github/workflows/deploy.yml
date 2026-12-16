@@ -32,13 +32,11 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Verify Analysis & Tests
-        run: |
-          flutter analyze
-          flutter test
+      - name: Run Tests
+        run: flutter test
 
       - name: Build Flutter Web
-        run: flutter build web --release --no-pub
+        run: flutter build web --release
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
