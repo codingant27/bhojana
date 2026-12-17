@@ -293,7 +293,7 @@ class _BhojanaAppState extends State<BhojanaApp> {
           ),
           CoordinationStep(
             title: 'Dual Verification PIN Handshake',
-            description: 'Sensory check on-site and input 4-digit PIN #${_listings[index].verificationPin}',
+            description: 'Sensory check on-site and input donor\'s 4-digit handover PIN',
             timestamp: 'Pending handoff',
             isCompleted: false,
           ),
@@ -309,6 +309,7 @@ class _BhojanaAppState extends State<BhojanaApp> {
       if (index != -1) {
         _listings[index].status = DonationStatus.completed;
         _listings[index].sensoryInspected = true;
+        _listings[index].karmaPoints += 50;
         _listings[index].coordinationSteps = [
           ..._listings[index].coordinationSteps.take(2).map((s) => CoordinationStep(
                 title: s.title,
@@ -402,6 +403,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   String _selectedDistrict = 'All Kerala';
   double _maxDistanceFilter = 10.0; // Proximity Radar: 3km, 5km, 10km, 25km (All)
   String _searchQuery = '';
+  final ValueNotifier<int> _inspectionVersion = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -492,14 +494,19 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       if (_filterStatus == 'Claimed' && d.status != DonationStatus.claimed) return false;
       if (_filterStatus == 'Completed' && d.status != DonationStatus.completed) return false;
       if (_selectedDistrict != 'All Kerala' && d.district != _selectedDistrict) return false;
-      if (_maxDistanceFilter < 20.0 && d.distanceKm > _maxDistanceFilter) return false;
-      if (_searchQuery.isNotEmpty) {
-        final query = _searchQuery.toLowerCase();
-        return d.listingCode.toLowerCase().contains(query) ||
+      if (_maxDistanceFilter < 900.0 && d.distanceKm > _maxDistanceFilter) return false;
+      if (_searchQuery.trim().isNotEmpty) {
+        final query = _searchQuery.trim().toLowerCase();
+        final matches = d.listingCode.toLowerCase().contains(query) ||
             d.title.toLowerCase().contains(query) ||
             d.donorOrgName.toLowerCase().contains(query) ||
+            d.donorAddress.toLowerCase().contains(query) ||
+            d.quantityDetails.toLowerCase().contains(query) ||
             (d.recipientNgoName?.toLowerCase().contains(query) ?? false) ||
-            d.district.toLowerCase().contains(query);
+            d.district.toLowerCase().contains(query) ||
+            d.foodCategory.toLowerCase().contains(query) ||
+            d.donorType.toLowerCase().contains(query);
+        if (!matches) return false;
       }
       return true;
     }).toList();
@@ -1187,7 +1194,33 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
 
         // Right Column: Direct Coordination & Verification Inspector
         Expanded(
-          child: _buildBhojanaCoordinationInspector(widget.selectedListing),
+          child: listings.isEmpty
+              ? Center(
+                  child: Container(
+                    margin: const EdgeInsets.all(32),
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: BhojanaColors.sand),
+                    ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.filter_alt_off_outlined, size: 48, color: Colors.grey),
+                        SizedBox(height: 12),
+                        Text('No Batches Match Active Filter', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        SizedBox(height: 6),
+                        Text('Adjust search keywords, radius, or dietary filters to inspect listings.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      ],
+                    ),
+                  ),
+                )
+              : _buildBhojanaCoordinationInspector(
+                  listings.any((item) => item.id == widget.selectedListing.id)
+                      ? widget.selectedListing
+                      : listings.first,
+                ),
         ),
       ],
     );
@@ -1360,7 +1393,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
     final available = widget.listings.where((d) => d.status == DonationStatus.available).length;
     final totalServings = widget.listings.fold<int>(0, (s, i) => s + i.servings);
     final statusTabs = ['All', 'Available', 'Claimed', 'Completed'];
-    final distances = [3.0, 5.0, 10.0, 25.0];
+    final distances = [3.0, 5.0, 10.0, 25.0, 999.0];
     final districts = ['All Kerala', 'Ernakulam', 'Thiruvananthapuram', 'Thrissur', 'Kozhikode'];
 
     return Container(
@@ -1441,7 +1474,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               const SizedBox(width: 6),
               ...distances.map((dist) {
                 final isSel = _maxDistanceFilter == dist;
-                final label = dist > 20 ? 'All' : '${dist.toInt()}km';
+                final label = dist >= 900 ? 'All' : '${dist.toInt()}km';
                 return Padding(
                   padding: const EdgeInsets.only(right: 4),
                   child: InkWell(
@@ -1751,7 +1784,18 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 ],
               ),
             ),
-            Expanded(child: _buildBhojanaCoordinationInspector(item)),
+            Expanded(
+              child: ValueListenableBuilder<int>(
+                valueListenable: _inspectionVersion,
+                builder: (modalCtx, version, _) {
+                  final liveItem = widget.listings.firstWhere(
+                    (l) => l.id == item.id,
+                    orElse: () => item,
+                  );
+                  return _buildBhojanaCoordinationInspector(liveItem);
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -2141,16 +2185,17 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                           ),
                         ],
                       ),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: BhojanaColors.terracotta,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      if (_currentRole != 'Donor')
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: BhojanaColors.terracotta,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          icon: const Icon(Icons.key, size: 13),
+                          label: const Text('Input PIN', style: TextStyle(fontSize: 10)),
+                          onPressed: () => _showPinVerificationDialog(context, item),
                         ),
-                        icon: const Icon(Icons.key, size: 13),
-                        label: const Text('Input PIN', style: TextStyle(fontSize: 10)),
-                        onPressed: () => _showPinVerificationDialog(context, item),
-                      ),
                     ],
                   ),
                 ],
@@ -2171,7 +2216,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(item.recipientNgoName!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: BhojanaColors.charcoal)),
-                        Text('Lead: ${item.recipientContactPerson ?? "Staff"} • Darpan: ${item.ngoDarpanId ?? "Verified"}', style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280))),
+                        Text('Lead: ${item.recipientContactPerson ?? "Staff"} • ${item.ngoDarpanId != null && item.ngoDarpanId!.isNotEmpty ? "Darpan: ${item.ngoDarpanId}" : "Citizen / Independent Receiver"}', style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280))),
                       ],
                     ),
                   ),
@@ -2280,17 +2325,24 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: BhojanaColors.elayilaGreen,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.check, size: 16),
-                        label: const Text('Complete Handover & Seal Exchange', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                        onPressed: () => _showPinVerificationDialog(context, item),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: BhojanaColors.elayilaGreen.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: BhojanaColors.elayilaGreen.withValues(alpha: 0.3)),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.hourglass_top, size: 16, color: BhojanaColors.elayilaGreen),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Awaiting Receiver Verification: Hand over food only after receiver completes sensory check and enters your PIN.',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: BhojanaColors.charcoal),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -2377,125 +2429,161 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
     final contactPersonCtrl = TextEditingController(text: 'Anish Kumar');
     final phoneCtrl = TextEditingController(text: '+91 98461 44552');
     final driverCtrl = TextEditingController(text: 'Auto Carrier #KL-07-BW-2144');
+    String? claimError;
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Lock Claim: ${item.listingCode}'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('You are claiming ${item.title} (${item.servings} Portions).'),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(8),
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('Lock Claim: ${item.listingCode}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('You are claiming ${item.title} (${item.servings} Portions).'),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.timer, color: Color(0xFFD97706), size: 18),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Claim triggers a strict 45-minute departure countdown. If transit is not confirmed, batch auto-releases to nearby peers.',
+                          style: TextStyle(fontSize: 11, color: Color(0xFF92400E)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: const Row(
+                const SizedBox(height: 14),
+                const Text('Recipient / Citizen / Shelter / Volunteer Name:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: recipientNameCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'e.g. Family Name, Citizen Name, Volunteer, or Shelter',
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text('Coordinator / Receiver Phone:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const SizedBox(height: 6),
+                Row(
                   children: [
-                    Icon(Icons.timer, color: Color(0xFFD97706), size: 18),
-                    SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'Claim triggers a strict 45-minute departure countdown. If transit is not confirmed, batch auto-releases to nearby peers.',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF92400E)),
+                      child: TextField(
+                        controller: contactPersonCtrl,
+                        decoration: InputDecoration(
+                          hintText: 'Contact Name',
+                          isDense: true,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: phoneCtrl,
+                        decoration: InputDecoration(
+                          hintText: '10-digit Phone',
+                          isDense: true,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-              const Text('Recipient / Citizen / Shelter / Volunteer Name:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: recipientNameCtrl,
-                decoration: InputDecoration(
-                  hintText: 'e.g. Family Name, Citizen Name, Volunteer, or Shelter',
-                  isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text('Coordinator / Receiver Phone:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: contactPersonCtrl,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
+                const SizedBox(height: 10),
+                const Text('Optional Vehicle / Self-Pickup Note:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: driverCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'e.g. Scooter / Auto #KL-07-BW-2144 / Foot Walking',
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: phoneCtrl,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                if (claimError != null) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(Icons.error_outline, size: 15, color: Color(0xFFB91C1C)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          claimError!,
+                          style: const TextStyle(fontSize: 11.5, color: Color(0xFFB91C1C), fontWeight: FontWeight.w600),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              const Text('Optional Vehicle / Self-Pickup Note:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: driverCtrl,
-                decoration: InputDecoration(
-                  hintText: 'e.g. Scooter / Auto #KL-07-BW-2144 / Foot Walking',
-                  isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: BhojanaColors.terracotta),
+              onPressed: () {
+                final rName = recipientNameCtrl.text.trim();
+                final cPerson = contactPersonCtrl.text.trim();
+                final phone = phoneCtrl.text.trim();
+                if (rName.isEmpty) {
+                  setDialogState(() => claimError = 'Recipient / Organization name is required.');
+                  return;
+                }
+                if (cPerson.isEmpty) {
+                  setDialogState(() => claimError = 'Contact person name is required.');
+                  return;
+                }
+                if (phone.length < 10) {
+                  setDialogState(() => claimError = 'Please enter a valid 10-digit phone number.');
+                  return;
+                }
+                widget.onClaimListing(
+                  item.id,
+                  rName,
+                  cPerson,
+                  phone,
+                  driverCtrl.text.trim().isEmpty ? null : driverCtrl.text.trim(),
+                );
+                _inspectionVersion.value++;
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    backgroundColor: BhojanaColors.elayilaGreen,
+                    content: Text('Claim locked with 45-min timer. +50 Karma credits pending handover.'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              child: const Text('Lock Claim & Start Timer'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: BhojanaColors.terracotta),
-            onPressed: () {
-              widget.onClaimListing(
-                item.id,
-                recipientNameCtrl.text.trim(),
-                contactPersonCtrl.text.trim(),
-                phoneCtrl.text.trim(),
-                driverCtrl.text.trim().isEmpty ? null : driverCtrl.text.trim(),
-              );
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: BhojanaColors.elayilaGreen,
-                  content: Text('Demo claim locked. 45-min timer snapshot set; +50 Karma credits pending simulated handover.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            child: const Text('Lock Claim & Start Timer'),
-          ),
-        ],
       ),
     );
   }
 
   void _showPinVerificationDialog(BuildContext context, DonationListing item) {
     final pinCtrl = TextEditingController();
-    bool smellChecked = true;
-    bool textureChecked = true;
-    bool tempChecked = true;
+    bool smellChecked = false;
+    bool textureChecked = false;
+    bool tempChecked = false;
     String? pinError;
 
     showDialog(
@@ -2535,12 +2623,11 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 const SizedBox(height: 12),
                 const Divider(),
                 const SizedBox(height: 8),
-                const Text('Step 2: Input 4-Digit Handover Token (Demo)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal)),
+                const Text('Step 2: Input 4-Digit Handover Token', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.charcoal)),
                 const SizedBox(height: 6),
-                Text(
-                  'Demo donor token: #${item.verificationPin}\n'
-                  'Shown only for this walkthrough — a production build would deliver it to the donor separately.',
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+                const Text(
+                  'Ask the donor for their 4-digit Handover PIN once physical sensory inspection is complete.',
+                  style: TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -2584,6 +2671,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: BhojanaColors.elayilaGreen),
               onPressed: () {
+                if (!smellChecked || !textureChecked || !tempChecked) {
+                  setDialogState(() => pinError = 'All 3 sensory quality checks (Aroma, Texture, Temperature) must pass before PIN authentication.');
+                  return;
+                }
                 final enteredPin = pinCtrl.text.trim();
                 if (!RegExp(r'^\d{4}$').hasMatch(enteredPin)) {
                   setDialogState(() => pinError = 'Enter the 4-digit handover token.');
@@ -2594,11 +2685,15 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   return;
                 }
                 widget.onCompleteHandover(item.id);
+                _inspectionVersion.value++;
+                setState(() {
+                  _userKarmaBalance += 50;
+                });
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     backgroundColor: BhojanaColors.elayilaGreen,
-                    content: Text('PIN handshake authenticated (demo). Handover recorded for this session only.'),
+                    content: Text('PIN handshake authenticated! +50 Karma credits earned.'),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -3530,16 +3625,27 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
         const SizedBox(height: 20),
 
         // 4 KPI Summary Boxes
-        Row(
-          children: [
-            _impactStatBox('5,420+', 'Meals Salvaged', BhojanaColors.terracotta, Icons.restaurant),
-            const SizedBox(width: 12),
-            _impactStatBox('2,480 kg', 'Food Waste Avoided', BhojanaColors.elayilaGreen, Icons.eco),
-            const SizedBox(width: 12),
-            _impactStatBox('156', 'Verified Receivers & Citizens', const Color(0xFFD97706), Icons.groups),
-            const SizedBox(width: 12),
-            _impactStatBox('18', 'KHRA Anchor Hotels', const Color(0xFF8B5CF6), Icons.storefront),
-          ],
+        Builder(
+          builder: (context) {
+            final completed = widget.listings.where((l) => l.status == DonationStatus.completed).toList();
+            final completedServings = completed.fold<int>(0, (sum, l) => sum + l.servings);
+            final totalMeals = 5420 + completedServings;
+            final totalKg = 2480 + (completedServings * 0.45).round();
+            final totalReceivers = 156 + completed.length;
+            final totalDonors = 18 + completed.map((l) => l.donorOrgName).toSet().length;
+
+            return Row(
+              children: [
+                _impactStatBox('$totalMeals+', 'Meals Salvaged', BhojanaColors.terracotta, Icons.restaurant),
+                const SizedBox(width: 12),
+                _impactStatBox('$totalKg kg', 'Food Waste Avoided', BhojanaColors.elayilaGreen, Icons.eco),
+                const SizedBox(width: 12),
+                _impactStatBox('$totalReceivers', 'Verified Receivers & Citizens', const Color(0xFFD97706), Icons.groups),
+                const SizedBox(width: 12),
+                _impactStatBox('$totalDonors', 'KHRA Anchor Hotels', const Color(0xFF8B5CF6), Icons.storefront),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 24),
 
@@ -5532,6 +5638,7 @@ class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
   void initState() {
     super.initState();
     if (widget.isEvent) {
+      _selectedDistrict = 'Thiruvananthapuram';
       _foodController.text = 'Convention Banquet Sadya (Rice, Curries, Payasam)';
       _quantityController.text = '80 portions';
       _locationController.text = 'Kowdiar Palace Road, Thiruvananthapuram';
@@ -5563,6 +5670,16 @@ class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
     _phoneController.dispose();
     _instructionsController.dispose();
     super.dispose();
+  }
+
+  void _showFormError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: const Color(0xFFB91C1C),
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -5713,26 +5830,65 @@ class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {
-                  if (_foodController.text.trim().isEmpty) return;
+                  if (!_pactConfirmed) {
+                    _showFormError(context, 'You must attest to the Digital Food Quality Pact before declaring surplus.');
+                    return;
+                  }
+                  final foodTitle = _foodController.text.trim();
+                  final donorOrg = _donorOrgController.text.trim();
+                  final contactPerson = _contactController.text.trim();
+                  final phone = _phoneController.text.trim();
+                  final location = _locationController.text.trim();
+                  final servingsInt = int.tryParse(_quantityController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
+                  if (foodTitle.isEmpty) {
+                    _showFormError(context, 'Please enter the food name / surplus description.');
+                    return;
+                  }
+                  if (donorOrg.isEmpty) {
+                    _showFormError(context, 'Please specify your establishment or donor organization name.');
+                    return;
+                  }
+                  if (contactPerson.isEmpty) {
+                    _showFormError(context, 'Please specify the kitchen or donor contact person name.');
+                    return;
+                  }
+                  if (phone.length < 10) {
+                    _showFormError(context, 'Please provide a valid 10-digit contact number.');
+                    return;
+                  }
+                  if (location.isEmpty) {
+                    _showFormError(context, 'Please enter the pickup address / LSG ward.');
+                    return;
+                  }
+                  if (servingsInt <= 0) {
+                    _showFormError(context, 'Please specify a valid number of portions (e.g. 25).');
+                    return;
+                  }
+
                   final rand = math.Random().nextInt(9000) + 1000;
                   final pin = (math.Random().nextInt(9000) + 1000).toString();
-                  final servingsInt = int.tryParse(_quantityController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 25;
+                  final double computedDistance = (_selectedDistrict == 'Ernakulam')
+                      ? (2.0 + (rand % 25) / 10.0)
+                      : (_selectedDistrict == 'Thiruvananthapuram')
+                          ? (14.0 + (rand % 50) / 10.0)
+                          : (24.0 + (rand % 80) / 10.0);
 
                   final newListing = DonationListing(
                     id: DateTime.now().millisecondsSinceEpoch.toString(),
                     listingCode: 'BH-KL-$rand',
-                    title: _foodController.text.trim(),
-                    donorOrgName: _donorOrgController.text.trim().isEmpty ? 'Commercial Donor' : _donorOrgController.text.trim(),
-                    donorContactPerson: _contactController.text.trim().isEmpty ? 'Kitchen Coordinator' : _contactController.text.trim(),
+                    title: foodTitle,
+                    donorOrgName: donorOrg,
+                    donorContactPerson: contactPerson,
                     donorType: widget.isEvent ? 'Wedding Caterer' : 'Hotel / Restaurant',
-                    donorPhone: _phoneController.text.trim().isEmpty ? '+91 94470 00000' : _phoneController.text.trim(),
-                    donorAddress: _locationController.text.trim(),
+                    donorPhone: phone,
+                    donorAddress: location,
                     district: _selectedDistrict,
-                    distanceKm: 1.8,
+                    distanceKm: computedDistance,
                     dietaryType: _dietaryType,
                     foodCategory: _dietaryType == DietaryType.veg ? 'Cooked Veg' : _dietaryType == DietaryType.nonVeg ? 'Cooked Non-Veg' : 'Bakery / Dry',
                     servings: servingsInt,
-                    quantityDetails: '${_foodController.text.trim()} packed under Bhojana Quality Pact.',
+                    quantityDetails: '$foodTitle packed under Bhojana Quality Pact.',
                     prepTime: 'Just now',
                     pickupDeadline: _deadlineController.text.trim().isEmpty ? 'Today, within 3 hours' : _deadlineController.text.trim(),
                     pickupInstructions: _instructionsController.text.trim().isEmpty ? 'Bring clean vessels.' : _instructionsController.text.trim(),
@@ -5743,7 +5899,7 @@ class _BhojanaDonationFormScreenState extends State<BhojanaDonationFormScreen> {
                     coordinationSteps: [
                       CoordinationStep(
                         title: 'Surplus Declared (Quality Pact Attested)',
-                        description: 'Published on Bhojana geofenced radar with PIN #$pin',
+                        description: 'Published on Bhojana geofenced radar (PIN secured in Kitchen Station)',
                         timestamp: 'Just now',
                         isCompleted: true,
                         isCurrent: true,

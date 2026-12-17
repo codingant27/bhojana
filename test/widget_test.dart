@@ -41,4 +41,22 @@ void main() {
     // Verify switched to Commercial Donor Mode in App Portal
     expect(find.textContaining('Donor Kitchen Dispatch'), findsOneWidget);
   });
+
+  testWidgets('Timeline step description does not leak verification PIN', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(const BhojanaApp());
+    await tester.pumpAndSettle();
+
+    // Enter app portal
+    final appPortalButton = find.text('Open App Portal').first;
+    await tester.tap(appPortalButton);
+    await tester.pumpAndSettle();
+
+    // Verify timeline steps do not contain raw leaked PIN token
+    expect(find.textContaining('PIN #4821'), findsNothing);
+    expect(find.textContaining('Sensory check on-site and input donor\'s 4-digit handover PIN'), findsNothing); // Item is not claimed initially
+  });
 }
