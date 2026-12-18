@@ -691,6 +691,31 @@ class _DonorPortalState extends State<DonorPortal> {
     );
   }
 
+  String _getListingImageUrl(DonationListing item) {
+    if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
+      return item.imageUrl!;
+    }
+    if (item.dietaryType == DietaryType.nonVeg) {
+      return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
+    } else if (item.dietaryType == DietaryType.bakeryDry) {
+      return 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80';
+    } else if (item.dietaryType == DietaryType.rawProduce) {
+      return 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&auto=format&fit=crop&q=80';
+    }
+    return 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80';
+  }
+
+  String _getCategoryDefaultImageUrl(String category, DietaryType diet) {
+    if (diet == DietaryType.nonVeg) {
+      return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
+    } else if (diet == DietaryType.bakeryDry) {
+      return 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80';
+    } else if (diet == DietaryType.rawProduce) {
+      return 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&auto=format&fit=crop&q=80';
+    }
+    return 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80';
+  }
+
   Widget _buildListingRowCard(BuildContext context, DonationListing item, bool isMalayalam) {
     Color statusColor;
     String statusLabel;
@@ -731,16 +756,26 @@ class _DonorPortalState extends State<DonorPortal> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              item.isEvent ? Icons.celebration : Icons.lunch_dining,
-              color: statusColor,
-              size: 26,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              _getListingImageUrl(item),
+              width: 72,
+              height: 72,
+              fit: BoxFit.cover,
+              errorBuilder: (ctx, err, st) => Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  item.isEvent ? Icons.celebration : Icons.lunch_dining,
+                  color: statusColor,
+                  size: 28,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -1148,6 +1183,7 @@ class _DonorPortalState extends State<DonorPortal> {
                           distanceKm: 1.8,
                           dietaryType: _selectedDiet,
                           foodCategory: _selectedCategory,
+                          imageUrl: _getCategoryDefaultImageUrl(_selectedCategory, _selectedDiet),
                           servings: portions,
                           quantityDetails: _quantityDetailsController.text.isNotEmpty
                               ? _quantityDetailsController.text.trim()
@@ -1321,6 +1357,22 @@ class _DonorPortalState extends State<DonorPortal> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        _getListingImageUrl(item),
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        errorBuilder: (ctx, err, st) => Container(
+                          width: 72,
+                          height: 72,
+                          color: BhojanaColors.sage,
+                          child: const Icon(Icons.restaurant, color: BhojanaColors.terracotta),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1342,6 +1394,7 @@ class _DonorPortalState extends State<DonorPortal> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 12),
                     // Receiver Card
                     Container(
                       padding: const EdgeInsets.all(14),

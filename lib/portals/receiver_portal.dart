@@ -672,9 +672,261 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
     );
   }
 
-  Widget _buildRadarSurplusCard(BuildContext context, DonationListing item, bool isMalayalam) {
+  String _getListingImageUrl(DonationListing item) {
+    if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
+      return item.imageUrl!;
+    }
+    if (item.dietaryType == DietaryType.nonVeg) {
+      return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
+    } else if (item.dietaryType == DietaryType.bakeryDry) {
+      return 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80';
+    } else if (item.dietaryType == DietaryType.rawProduce) {
+      return 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&auto=format&fit=crop&q=80';
+    }
+    return 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80';
+  }
+
+  Widget _buildCardImageBanner(DonationListing item) {
+    final imageUrl = _getListingImageUrl(item);
     final bool isVeg = item.dietaryType == DietaryType.veg;
 
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+      child: SizedBox(
+        height: 180,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Background Photography
+            Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  color: BhojanaColors.sage,
+                  child: const Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: BhojanaColors.terracotta),
+                    ),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [BhojanaColors.darkSidebar, BhojanaColors.terracotta],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          item.dietaryType == DietaryType.bakeryDry
+                              ? Icons.bakery_dining
+                              : item.dietaryType == DietaryType.nonVeg
+                                  ? Icons.kebab_dining
+                                  : Icons.restaurant_menu,
+                          color: Colors.white.withValues(alpha: 0.6),
+                          size: 42,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          item.foodCategory.toUpperCase(),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            // Subtle Gradient Scrim at bottom for contrast
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 70,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.65),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Top Floating Badges: Star Rating, Category, and Quick Save
+            Positioned(
+              top: 12,
+              left: 14,
+              right: 14,
+              child: Row(
+                children: [
+                  // Star Rating Pill
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.star, color: Color(0xFFD97706), size: 13),
+                        SizedBox(width: 4),
+                        Text(
+                          '4.9 (120+)',
+                          style: TextStyle(
+                            color: Color(0xFF92400E),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // Dietary Badge Pill
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                    decoration: BoxDecoration(
+                      color: isVeg ? const Color(0xFFE8F5E9) : const Color(0xFFFFEDD5),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      item.foodCategory.toUpperCase(),
+                      style: TextStyle(
+                        color: isVeg ? const Color(0xFF1B5E20) : const Color(0xFF9A3412),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+
+                  // Save Bookmark Icon Button Pill
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.bookmark_border, size: 17, color: BhojanaColors.charcoal),
+                  ),
+                ],
+              ),
+            ),
+
+            // Bottom Overlay Badges (Distance & Safe Deadline)
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: 12,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Distance Badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.near_me, color: Colors.white, size: 12),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${item.distanceKm} km away',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Safe Consumption Deadline
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.schedule, color: Color(0xFFFDE68A), size: 12),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Safe till ${item.pickupDeadline}',
+                          style: const TextStyle(
+                            color: Color(0xFFFDE68A),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRadarSurplusCard(BuildContext context, DonationListing item, bool isMalayalam) {
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
       decoration: BoxDecoration(
@@ -692,94 +944,9 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // AllTrails Style Card Header: Badges + Star Rating + Quick Save
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Row(
-              children: [
-                // Star Rating & Rescue Reliability
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.star, color: Color(0xFFD97706), size: 13),
-                      SizedBox(width: 4),
-                      Text(
-                        '4.9 (120+)',
-                        style: TextStyle(
-                          color: Color(0xFF92400E),
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Dietary Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isVeg ? const Color(0xFFE8F5E9) : const Color(0xFFFFEDD5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    item.foodCategory.toUpperCase(),
-                    style: TextStyle(
-                      color: isVeg ? const Color(0xFF1B5E20) : const Color(0xFF9A3412),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Distance Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: BhojanaColors.sage,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.near_me, color: BhojanaColors.sageText, size: 12),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${item.distanceKm} km away',
-                        style: const TextStyle(
-                          color: BhojanaColors.sageText,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-
-                // Save Bookmark Icon Pill
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
-                  child: const Icon(Icons.bookmark_border, size: 16, color: BhojanaColors.charcoal),
-                ),
-              ],
-            ),
-          ),
+          // AllTrails Hero Photography Banner with Overlay Badges
+          _buildCardImageBanner(item),
+          const SizedBox(height: 14),
 
           // AllTrails Trail Title & Location
           Padding(
@@ -1166,17 +1333,45 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item.title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        _getListingImageUrl(item),
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        errorBuilder: (ctx, err, st) => Container(
+                          width: 72,
+                          height: 72,
+                          color: BhojanaColors.sage,
+                          child: const Icon(Icons.restaurant, color: BhojanaColors.terracotta),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Donor: ${item.donorOrgName} (${item.donorType})',
+                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Colors.black87),
+                          ),
+                          Text('Address: ${item.donorAddress}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Donor: ${item.donorOrgName} (${item.donorType})',
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Colors.black87),
-                ),
-                Text('Address: ${item.donorAddress}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
 
                 Container(
                   padding: const EdgeInsets.all(12),

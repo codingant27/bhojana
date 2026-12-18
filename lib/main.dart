@@ -127,6 +127,7 @@ class _BhojanaAppState extends State<BhojanaApp> {
       ngoDarpanId: 'KL-EKM-2023-8821',
       countdownMinutesRemaining: 34,
       verificationPin: '4821',
+      imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80',
       coordinationSteps: [
         CoordinationStep(
           title: 'Surplus Declared (Quality Pact Attested)',
@@ -176,6 +177,7 @@ class _BhojanaAppState extends State<BhojanaApp> {
       isEvent: true,
       status: DonationStatus.available,
       verificationPin: '7392',
+      imageUrl: 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80',
       coordinationSteps: [
         CoordinationStep(
           title: 'Scheduled Event Notice Pre-Listed',
@@ -229,6 +231,7 @@ class _BhojanaAppState extends State<BhojanaApp> {
       assignedVolunteerOrDriver: 'Brother Antony (Community Van)',
       ngoDarpanId: 'KL-TSR-2021-4401',
       verificationPin: '9154',
+      imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80',
       sensoryInspected: true,
       coordinationSteps: [
         CoordinationStep(
@@ -255,6 +258,60 @@ class _BhojanaAppState extends State<BhojanaApp> {
           timestamp: '12:45 PM',
           isCompleted: true,
           isCurrent: true,
+        ),
+      ],
+    ),
+    DonationListing(
+      id: '4',
+      listingCode: 'BH-KL-8824',
+      title: 'Fresh Malabar Porotta & Veg Kurma (Insulated Hot Boxes)',
+      donorOrgName: 'Calicut Paragon Kitchens',
+      donorContactPerson: 'Chef Sreedharan Nair',
+      donorType: 'Hotel / Restaurant',
+      donorPhone: '+91 98460 99881',
+      donorAddress: 'Kannur Road, Near CH Overbridge, Kozhikode',
+      district: 'Kozhikode',
+      distanceKm: 3.2,
+      dietaryType: DietaryType.veg,
+      foodCategory: 'Cooked Veg',
+      servings: 60,
+      quantityDetails: '120 flaky Malabar porottas with 15 liters of coconut vegetable kurma. Packed warm in food-grade thermoware containers.',
+      prepTime: 'Today, 3:30 PM',
+      pickupDeadline: 'Today, 9:30 PM',
+      pickupInstructions: 'Kitchen staff dispatch counter at Rear Service Bay. Easy vehicle access.',
+      fssaiNumber: 'FSSAI #11318002000219 (Verified)',
+      storageStatus: 'Hot Insulated (>60°C)',
+      vesselRequirement: 'Bring clean vessel carriers or insulated crates',
+      gateInstructions: 'Rear Service Bay Ramp, CH Overbridge Road, Kozhikode',
+      allergens: ['Contains Wheat Gluten', 'Zero Peanuts'],
+      status: DonationStatus.available,
+      verificationPin: '3142',
+      imageUrl: 'https://images.unsplash.com/photo-1626074353765-517a681e40be?w=800&auto=format&fit=crop&q=80',
+      coordinationSteps: [
+        CoordinationStep(
+          title: 'Daily Evening Surplus Declared',
+          description: 'Quality tested & sealed hot by Chef Sreedharan',
+          timestamp: '3:45 PM',
+          isCompleted: true,
+          isCurrent: true,
+        ),
+        CoordinationStep(
+          title: 'Radar Broadcast Active',
+          description: 'Awaiting verified community receiver within Kozhikode radius',
+          timestamp: 'Available Now',
+          isCompleted: false,
+        ),
+        CoordinationStep(
+          title: 'Driver Assignment & 45-Min Timer',
+          description: 'Coordinate pickup via masked call bridge upon claim',
+          timestamp: 'Pending claim',
+          isCompleted: false,
+        ),
+        CoordinationStep(
+          title: 'PIN Verification & Handover',
+          description: 'Joint sensory quality confirmation and token exchange',
+          timestamp: 'Pending',
+          isCompleted: false,
         ),
       ],
     ),
@@ -4845,7 +4902,23 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
     );
   }
 
+  String _getListingImageUrl(DonationListing item) {
+    if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
+      return item.imageUrl!;
+    }
+    if (item.dietaryType == DietaryType.nonVeg) {
+      return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
+    } else if (item.dietaryType == DietaryType.bakeryDry) {
+      return 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80';
+    } else if (item.dietaryType == DietaryType.rawProduce) {
+      return 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&auto=format&fit=crop&q=80';
+    }
+    return 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80';
+  }
+
   Widget _buildWebsiteRadarCard(DonationListing listing, double width) {
+    final imageUrl = _getListingImageUrl(listing);
+
     return Container(
       width: width,
       decoration: BoxDecoration(
@@ -4860,108 +4933,151 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with dietary pill & portion
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: listing.dietaryType == DietaryType.veg
-                      ? const Color(0xFFDCFCE7)
-                      : const Color(0xFFFEE2E2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  listing.dietaryType.name.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: listing.dietaryType == DietaryType.veg
-                        ? const Color(0xFF15803D)
-                        : const Color(0xFFB91C1C),
-                  ),
-                ),
-              ),
-              Row(
+          // Photography Header
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            child: SizedBox(
+              height: 140,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  const Icon(Icons.people_outline, size: 14, color: Color(0xFF6B7280)),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${listing.servings} Pax',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: BhojanaColors.charcoal),
+                  Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (ctx, err, st) => Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [BhojanaColors.darkSidebar, BhojanaColors.terracotta],
+                        ),
+                      ),
+                      child: const Center(
+                        child: Icon(Icons.restaurant_menu, color: Colors.white38, size: 36),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: listing.dietaryType == DietaryType.veg
+                            ? const Color(0xFFDCFCE7)
+                            : const Color(0xFFFEE2E2),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        listing.dietaryType.name.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: listing.dietaryType == DietaryType.veg
+                              ? const Color(0xFF15803D)
+                              : const Color(0xFFB91C1C),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.people_outline, size: 12, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${listing.servings} Pax',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 12),
 
-          // Title
-          Text(
-            listing.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
-          ),
-          const SizedBox(height: 6),
-
-          // Location & Donor
-          Row(
-            children: [
-              const Icon(Icons.business, size: 13, color: Color(0xFF9CA3AF)),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  listing.donorOrgName,
-                  maxLines: 1,
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title
+                Text(
+                  listing.title,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              const Icon(Icons.place_outlined, size: 13, color: BhojanaColors.elayilaGreen),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  '${listing.district} • ${listing.distanceKm} km',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
+                const SizedBox(height: 6),
 
-          // Action Button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: listing.status == DonationStatus.available ? BhojanaColors.terracotta : const Color(0xFF9CA3AF),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-                elevation: 0,
-              ),
-              onPressed: () {
-                setState(() {
-                  _showWebsiteLanding = false;
-                  widget.onSelectListing(listing);
-                  _activeNav = 0;
-                });
-              },
-              child: Text(
-                listing.status == DonationStatus.available ? 'Claim in App (45m)' : 'View Handoff',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
+                // Location & Donor
+                Row(
+                  children: [
+                    const Icon(Icons.business, size: 13, color: Color(0xFF9CA3AF)),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        listing.donorOrgName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.place_outlined, size: 13, color: BhojanaColors.elayilaGreen),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        '${listing.district} • ${listing.distanceKm} km',
+                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Action Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: listing.status == DonationStatus.available ? BhojanaColors.terracotta : const Color(0xFF9CA3AF),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                      elevation: 0,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _showWebsiteLanding = false;
+                        widget.onSelectListing(listing);
+                        _activeNav = 0;
+                      });
+                    },
+                    child: Text(
+                      listing.status == DonationStatus.available ? 'Claim in App (45m)' : 'View Handoff',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -86,6 +86,7 @@ class DonationListing {
   bool incidentReported;
   String? incidentNotes;
   List<CoordinationStep> coordinationSteps;
+  final String? imageUrl;
 
   String? get recipientName => recipientNgoName;
 
@@ -128,6 +129,7 @@ class DonationListing {
     this.incidentReported = false,
     this.incidentNotes,
     this.coordinationSteps = const [],
+    this.imageUrl,
   });
 
   Map<String, dynamic> toJson() => {
@@ -168,6 +170,7 @@ class DonationListing {
     'karmaPoints': karmaPoints,
     'incidentReported': incidentReported,
     'incidentNotes': incidentNotes,
+    'imageUrl': imageUrl,
     'coordinationSteps': coordinationSteps.map((s) => s.toJson()).toList(),
   };
 
@@ -228,6 +231,7 @@ class DonationListing {
       karmaPoints: json['karmaPoints'] as int? ?? 50,
       incidentReported: json['incidentReported'] as bool? ?? false,
       incidentNotes: json['incidentNotes'] as String?,
+      imageUrl: json['imageUrl'] as String?,
       coordinationSteps: steps,
     );
   }
@@ -258,6 +262,7 @@ class DonationListing {
     String? vesselRequirement,
     String? gateInstructions,
     List<String>? allergens,
+    String? imageUrl,
     DonationStatus? status,
     String? recipientNgoName,
     String? recipientType,
@@ -298,6 +303,7 @@ class DonationListing {
       vesselRequirement: vesselRequirement ?? this.vesselRequirement,
       gateInstructions: gateInstructions ?? this.gateInstructions,
       allergens: allergens ?? this.allergens,
+      imageUrl: imageUrl ?? this.imageUrl,
       status: status ?? this.status,
       recipientNgoName: recipientNgoName ?? this.recipientNgoName,
       recipientType: recipientType ?? this.recipientType,
