@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 // BHOJANA DESIGN SYSTEM & THEME TOKENS
 // ==========================================
 class BhojanaColors {
-  static const Color terracotta = Color(0xFFD45B34); // Primary Brand, Action Buttons, Key Badges
-  static const Color elayilaGreen = Color(0xFF2A5C3B); // Secondary/Success, Trust Badges, Active Status
-  static const Color cream = Color(0xFFFAF6F0); // Scaffold Background, Card Base Surfaces
-  static const Color charcoal = Color(0xFF1E221E); // Primary Typography, High-Contrast Outlines
-  static const Color sand = Color(0xFFE8DFD1); // Dividers, Disabled Form States, Subtle Borders
-  static const Color cardWhite = Color(0xFFFFFFFF);
-  static const Color darkSidebar = Color(0xFF141814); // Deep Forest Charcoal for sleek sidebar
+  // AllTrails iOS Design System Palette
+  static const Color terracotta = Color(0xFF2C5E3B); // AllTrails Signature Forest Pine Green
+  static const Color elayilaGreen = Color(0xFF235330); // Deep Forest Green for Active Elements
+  static const Color cream = Color(0xFFF7F9F7); // Clean AllTrails Off-White Canvas
+  static const Color charcoal = Color(0xFF111827); // iOS High-Contrast Deep Charcoal Typography
+  static const Color sand = Color(0xFFE5E7EB); // iOS Refined Hairline Border Slate
+  static const Color cardWhite = Color(0xFFFFFFFF); // Crisp White Card Surface
+  static const Color darkSidebar = Color(0xFF1B3B24); // AllTrails Deep Evergreen Sidebar/Header
+  static const Color sage = Color(0xFFEBF4EC); // Soft Sage Background for Pills & Badges
+  static const Color sageText = Color(0xFF1B4D29); // Dark Sage Text
+  static const Color trailAmber = Color(0xFFD97706); // Warm Trail Gold for Ratings & Urgency
 }
 
 class BhojanaTheme {
@@ -31,7 +35,7 @@ class BhojanaTheme {
         color: BhojanaColors.cardWhite,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: BhojanaColors.sand, width: 1),
         ),
       ),
@@ -40,14 +44,14 @@ class BhojanaTheme {
           backgroundColor: BhojanaColors.terracotta,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(24), // AllTrails Stadium Pill CTA
           ),
           textStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 15,
-            letterSpacing: 0.5,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            letterSpacing: 0.2,
           ),
         ),
       ),
@@ -58,12 +62,12 @@ class BhojanaTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(24),
           ),
           textStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
-            letterSpacing: 0.3,
+            letterSpacing: 0.2,
           ),
         ),
       ),

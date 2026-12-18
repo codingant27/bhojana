@@ -506,97 +506,137 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
         ),
         const SizedBox(height: 18),
 
-        // Filter Bar (Search + Radius + Dietary + District)
+        // Filter Bar (AllTrails iOS Search Pill + Quick Horizontal Filter Carousel)
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: BhojanaColors.sand),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // AllTrails iOS Floating Search Bar
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search, size: 20),
-                        hintText: isMalayalam ? 'വിഭവം, ഹോട്ടൽ, കോഡ് തിരയുക...' : 'Search dish, donor kitchen, or listing code...',
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
                       ),
-                      onChanged: (val) => setState(() => _searchQuery = val),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.search, color: BhojanaColors.terracotta, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                hintText: isMalayalam
+                                    ? 'വിഭവം, അടുക്കള, വാർഡ് അല്ലെങ്കിൽ കോഡ് തിരയുക...'
+                                    : 'Search trails, kitchens, dishes or codes...',
+                                hintStyle: const TextStyle(fontSize: 13, color: Colors.black45),
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                              onChanged: (val) => setState(() => _searchQuery = val),
+                            ),
+                          ),
+                          if (_searchQuery.isNotEmpty)
+                            GestureDetector(
+                              onTap: () => setState(() => _searchQuery = ''),
+                              child: const Icon(Icons.clear, size: 16, color: Colors.black45),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  DropdownButton<String>(
-                    value: _selectedDistrict,
-                    underline: const SizedBox(),
-                    items: const [
-                      DropdownMenuItem(value: 'All', child: Text('All Districts')),
-                      DropdownMenuItem(value: 'Ernakulam', child: Text('Ernakulam')),
-                      DropdownMenuItem(value: 'Thiruvananthapuram', child: Text('Thiruvananthapuram')),
-                      DropdownMenuItem(value: 'Thrissur', child: Text('Thrissur')),
-                    ],
-                    onChanged: (v) => setState(() => _selectedDistrict = v!),
+                  const SizedBox(width: 10),
+                  // District Pill Dropdown
+                  Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedDistrict,
+                        icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: BhojanaColors.terracotta),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: BhojanaColors.charcoal),
+                        items: const [
+                          DropdownMenuItem(value: 'All', child: Text('All Kerala')),
+                          DropdownMenuItem(value: 'Ernakulam', child: Text('Ernakulam')),
+                          DropdownMenuItem(value: 'Thiruvananthapuram', child: Text('Trivandrum')),
+                          DropdownMenuItem(value: 'Thrissur', child: Text('Thrissur')),
+                        ],
+                        onChanged: (v) => setState(() => _selectedDistrict = v!),
+                      ),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              Wrap(
-                spacing: 16,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  // Radius Filter
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isMalayalam ? 'ദൂരം:' : 'Radius:',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black54),
-                      ),
-                      const SizedBox(width: 8),
-                      Wrap(
-                        spacing: 6,
-                        children: [3.0, 5.0, 10.0, 25.0].map((r) {
-                          final isSelected = _radiusFilterKm == r;
-                          return ChoiceChip(
-                            label: Text('${r.toInt()} km', style: TextStyle(fontSize: 11, color: isSelected ? Colors.white : Colors.black87)),
-                            selected: isSelected,
-                            selectedColor: BhojanaColors.elayilaGreen,
-                            onSelected: (_) => setState(() => _radiusFilterKm = r),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
 
-                  // Dietary Filter
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isMalayalam ? 'ഭക്ഷണ തരം:' : 'Dietary:',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black54),
-                      ),
-                      const SizedBox(width: 8),
-                      Wrap(
-                        spacing: 6,
-                        children: ['All', 'Veg', 'Non-Veg', 'Bakery'].map((d) {
-                          final isSelected = _selectedDietary == d;
-                          return ChoiceChip(
-                            label: Text(d, style: TextStyle(fontSize: 11, color: isSelected ? Colors.white : Colors.black87)),
-                            selected: isSelected,
-                            selectedColor: BhojanaColors.elayilaGreen,
-                            onSelected: (_) => setState(() => _selectedDietary = d),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ],
+              // AllTrails Horizontal Pill Filter Chips
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    // Distance Radius Chips
+                    ...[3.0, 5.0, 10.0, 25.0].map((r) {
+                      final isSelected = _radiusFilterKm == r;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: ChoiceChip(
+                          label: Text('${r.toInt()} km', style: TextStyle(fontSize: 11.5, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500, color: isSelected ? Colors.white : BhojanaColors.charcoal)),
+                          selected: isSelected,
+                          selectedColor: BhojanaColors.terracotta,
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: isSelected ? BhojanaColors.terracotta : const Color(0xFFE5E7EB)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _radiusFilterKm = r),
+                        ),
+                      );
+                    }),
+                    const SizedBox(width: 6),
+                    Container(width: 1, height: 22, color: const Color(0xFFE5E7EB)),
+                    const SizedBox(width: 12),
+
+                    // Dietary Chips
+                    ...['All', 'Veg', 'Non-Veg', 'Bakery'].map((d) {
+                      final isSelected = _selectedDietary == d;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: ChoiceChip(
+                          label: Text(d == 'All' ? 'All Dietary' : d, style: TextStyle(fontSize: 11.5, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500, color: isSelected ? Colors.white : BhojanaColors.charcoal)),
+                          selected: isSelected,
+                          selectedColor: BhojanaColors.terracotta,
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: isSelected ? BhojanaColors.terracotta : const Color(0xFFE5E7EB)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _selectedDietary = d),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
               ),
             ],
           ),
@@ -633,158 +673,308 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
   }
 
   Widget _buildRadarSurplusCard(BuildContext context, DonationListing item, bool isMalayalam) {
+    final bool isVeg = item.dietaryType == DietaryType.veg;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: BhojanaColors.sand),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Card Header
+          // AllTrails Style Card Header: Badges + Star Rating + Quick Save
           Padding(
-            padding: const EdgeInsets.all(18.0),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+            child: Row(
+              children: [
+                // Star Rating & Rescue Reliability
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.star, color: Color(0xFFD97706), size: 13),
+                      SizedBox(width: 4),
+                      Text(
+                        '4.9 (120+)',
+                        style: TextStyle(
+                          color: Color(0xFF92400E),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+
+                // Dietary Badge
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isVeg ? const Color(0xFFE8F5E9) : const Color(0xFFFFEDD5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    item.foodCategory.toUpperCase(),
+                    style: TextStyle(
+                      color: isVeg ? const Color(0xFF1B5E20) : const Color(0xFF9A3412),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+
+                // Distance Badge
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: BhojanaColors.sage,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.near_me, color: BhojanaColors.sageText, size: 12),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${item.distanceKm} km away',
+                        style: const TextStyle(
+                          color: BhojanaColors.sageText,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+
+                // Save Bookmark Icon Pill
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFB),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  ),
+                  child: const Icon(Icons.bookmark_border, size: 16, color: BhojanaColors.charcoal),
+                ),
+              ],
+            ),
+          ),
+
+          // AllTrails Trail Title & Location
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  item.title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: BhojanaColors.charcoal,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 5),
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: BhojanaColors.elayilaGreen.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.near_me, color: BhojanaColors.elayilaGreen, size: 14),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${item.distanceKm} km away',
-                            style: const TextStyle(color: BhojanaColors.elayilaGreen, fontWeight: FontWeight.bold, fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.shade50,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
+                    const Icon(Icons.location_on_outlined, size: 14, color: Colors.black45),
+                    const SizedBox(width: 4),
+                    Expanded(
                       child: Text(
-                        'Pickup deadline: ${item.pickupDeadline}',
-                        style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.bold, fontSize: 11),
+                        '${item.donorOrgName} (${item.donorType}) • ${item.donorAddress}',
+                        style: const TextStyle(fontSize: 12.5, color: Colors.black54),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      item.listingCode,
-                      style: const TextStyle(color: Colors.black45, fontWeight: FontWeight.bold, fontSize: 12),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
 
-                Text(
-                  item.title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${item.donorOrgName} (${item.donorType}) • ${item.donorAddress}',
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-                const SizedBox(height: 12),
-
-                // Specs Grid: Portions, Storage, Vessel Requirements
+                // AllTrails Spec Box (Length • Elevation • Time Layout)
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: BhojanaColors.cream,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: BhojanaColors.sand),
+                    color: const Color(0xFFF8FAF8),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
                   ),
-                  child: Row(
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Portions', style: TextStyle(fontSize: 11, color: Colors.black54)),
-                            Text('${item.servings} servings', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                          ],
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(Icons.restaurant_menu, size: 13, color: Colors.black45),
+                                    SizedBox(width: 4),
+                                    Text('Portions', style: TextStyle(fontSize: 11, color: Colors.black54)),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${item.servings} Servings',
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: BhojanaColors.charcoal),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(width: 1, height: 28, color: const Color(0xFFE5E7EB)),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(Icons.schedule, size: 13, color: Colors.black45),
+                                    SizedBox(width: 4),
+                                    Text('Safe Deadline', style: TextStyle(fontSize: 11, color: Colors.black54)),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  item.pickupDeadline,
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFFD97706)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(width: 1, height: 28, color: const Color(0xFFE5E7EB)),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Row(
+                                  children: [
+                                    Icon(Icons.thermostat, size: 13, color: Colors.black45),
+                                    SizedBox(width: 4),
+                                    Text('Holding Temp', style: TextStyle(fontSize: 11, color: Colors.black54)),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  item.storageStatus,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: BhojanaColors.charcoal),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Storage Status', style: TextStyle(fontSize: 11, color: Colors.black54)),
-                            Text(item.storageStatus, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                          ],
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
                         ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            const Text('Vessels Needed', style: TextStyle(fontSize: 11, color: Colors.black54)),
-                            Text(item.vesselRequirement, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            const Icon(Icons.takeout_dining, size: 14, color: BhojanaColors.terracotta),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Vessel requirement: ${item.vesselRequirement}',
+                                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.black87),
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
-                Text(
-                  'Loading instructions: ${item.gateInstructions}',
-                  style: const TextStyle(fontSize: 11, color: Colors.black54, fontStyle: FontStyle.italic),
+                // Gate & Loading Instructions
+                Row(
+                  children: [
+                    const Icon(Icons.info_outline, size: 13, color: Colors.black45),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        'Dock instructions: ${item.gateInstructions}',
+                        style: const TextStyle(fontSize: 11, color: Colors.black54),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const Divider(height: 1),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFF3F4F6)),
 
-          // Bottom Bar: Hold to Claim
+          // Bottom Bar: AllTrails Stadium Action Button + Karma Reward Tag
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 12.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: const [
-                    Icon(Icons.stars, color: Colors.amber, size: 18),
-                    SizedBox(width: 6),
-                    Text(
-                      '+50 Karma for collection',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black87),
-                    ),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.military_tech, color: Color(0xFFD97706), size: 15),
+                      SizedBox(width: 4),
+                      Text(
+                        '+50 Karma Points',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11.5,
+                          color: Color(0xFF92400E),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: BhojanaColors.elayilaGreen,
+                    backgroundColor: BhojanaColors.terracotta,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    elevation: 0,
                   ),
-                  icon: const Icon(Icons.touch_app, size: 18),
+                  icon: const Icon(Icons.touch_app, size: 16),
                   label: Text(
                     isMalayalam ? 'ക്ലെയിം ചെയ്യുക (45-മിനിറ്റ് ലോക്ക്)' : 'Hold to Claim (45-Min Lock)',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   onPressed: () => _showClaimDialog(context, item, isMalayalam),
                 ),
