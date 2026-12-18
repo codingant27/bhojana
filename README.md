@@ -1,170 +1,142 @@
-# Bhojana (ഭോജന) — Decentralized Surplus Food Coordination Network
+# Bhojana (ഭോജന) — Surplus Food Coordination Prototype
 
-[![Flutter Version](https://img.shields.io/badge/Flutter-3.x-blue.svg)](https://flutter.dev)
-[![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20iOS%20%7C%20Desktop-green.svg)](https://flutter.dev)
-[![FSSAI & LSG Compliant](https://img.shields.io/badge/Compliance-FSSAI%20%26%20LSG%20Kerala-orange.svg)](https://fssai.gov.in)
-[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![Stage](https://img.shields.io/badge/Stage-Interactive%20Prototype-F59E0B.svg)](#prototype-status)
+[![Framework](https://img.shields.io/badge/Framework-Flutter%203.x-blue.svg)](https://flutter.dev)
+[![Data](https://img.shields.io/badge/Data-Local%20in--memory%20sample%20data-orange.svg)](#prototype-status)
 
 > **"സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം"**  
 > *(Bridging Abundance, Sharing Dignity)*
 
-**Bhojana** (ഭോജന) is a Kerala-first, decentralized food salvage and peer-coordination platform. It connects verified commercial food donors (wedding banquet halls, caterers, hotels, bakeries, and community kitchens) with authorized institutional recipients (registered shelters, orphanages, and community feeding programs) in real time.
+**Bhojana** (ഭോജന) is an interactive Flutter prototype exploring how a Kerala-focused food-rescue network could connect commercial food donors (banquet halls, caterers, hotels, bakeries, community kitchens) with community receivers (citizens, volunteers, shelters, and feeding programmes) for direct self-pickup.
 
 ---
 
-## ⚠️ Core Architectural Philosophy: Direct Peer Coordination
+## Prototype status
 
-Unlike conventional food delivery or courier platforms:
-- **No In-House Delivery Fleets:** Bhojana operates zero delivery vehicles, drivers, or intermediate transit warehouses.
-- **No Live Courier GPS Tracking:** The platform does not track delivery riders on a live map.
-- **Direct Self-Pickup Model:** Verified recipient institutions arrange their own volunteers, staff, or community vehicles for collection.
-- **Direct Communication Bridge:** Masked calling and encrypted WhatsApp channels unlock immediately upon batch claim.
-- **Dual Verification Handshake:** Mutual physical handover is authenticated using a 4-digit cryptographic PIN and sensory quality checks.
+> **This is a UI/UX prototype — not a production or pilot-ready app.**
+>
+> - All listings, organisations, people, phone numbers, IDs, ratings, and impact figures are **local sample data**.
+> - There is **no backend, database, authentication, geolocation, telephony, WhatsApp integration, file storage, or push notifications**.
+> - App state lives in memory for the current session and resets on reload.
+> - Timers are **static snapshot values**; they do not tick, and nothing auto-releases.
+> - Calls, WhatsApp buttons, verification, and handovers are **simulated interactions**.
+> - The 4-digit handover dialog requires the sample token shown on screen. It demonstrates a flow only and is **not a security control**.
 
----
-
-## 🌟 Key Features
-
-### 1. Geofenced Proximity Radar & Feed
-- **Radial Distance Filtering:** Filter active surplus lots within **3 km**, **5 km**, **10 km**, or **All Kerala**.
-- **District Targeting:** Instant filtering across Ernakulam, Thiruvananthapuram, Thrissur, Kozhikode, and other Kerala districts.
-- **Live Inventory Counter:** Real-time visibility into available lots, ready portions, and dietary categories (Cooked Veg, Cooked Non-Veg, Bakery / Dry, Raw Produce).
-
-### 2. Dual Donation Workflows
-- **Quick Post (30s):** Camera-first expedited posting for restaurants and caterers with unexpected daily surplus. Captures portion count, preparation timestamp, and strict shelf-life cutoff.
-- **Scheduled Event Pre-Notice (12–24h):** Advanced declaration for weddings, banquets, and temple/community feasts. Allows large shelters to pre-allocate high-capacity vessels and transport.
-
-### 3. Direct Peer Coordination Bridge
-- **Masked Telephony:** One-tap calling to the designated donor contact lead without exposing personal phone numbers publicly.
-- **WhatsApp Bridge:** Instant channel creation for real-time pickup updates, gate directions, and loading bay coordination.
-- **Vessel Exchange Guidelines:** Clear donor instructions on container requirements (e.g., food-grade stainless steel milk cans, thermal carriers, or corrugated dry boxes).
-
-### 4. Strict 45-Minute Transit Timer
-- Enforces strict food-safety guidelines to prevent temperature abuse and bacterial growth.
-- Once an NGO claims a batch, a **45-minute countdown clock** starts. If collection is not verified via PIN within the window, the batch is automatically released back to the local radar.
-
-### 5. Dual 4-Digit PIN Handshake & Sensory Check
-- **Mutual Authentication:** A unique 4-digit PIN is issued for each batch.
-- **Physical Handover:** The donor verifies the recipient's PIN on-site upon arrival.
-- **Sensory Inspection:** Both parties verify smell, appearance, packaging integrity, and temperature before completing handover.
-
-### 6. Institutional KYC & Trust Verification
-- **NGO Darpan Registry:** Verified registration numbers (`KL-EKM-2022-XXXX`).
-- **FSSAI Food Safety Declaration:** Digital Quality Pact adherence to FSSAI (Recovery & Distribution of Surplus Food) Regulations.
-- **Local Self-Government (LSG) Alignment:** Ward-level accountability across municipalities and panchayats.
-- **Volunteer Delegation:** Institutional leads can delegate collection to named staff or volunteer drivers with verification credentials.
-
-### 7. Transparent Impact Ledger
-- Immutable records tracking:
-  - **Meals Salvaged & Portions Distributed**
-  - **Kilograms of Landfill Waste Diverted**
-  - **CO₂e Emissions Mitigated**
-  - **Peer Trust & Reliability Ratings**
-
-### 8. Full Malayalam & English Bilingual Support
-- One-click toggle between Malayalam (`മലയാളം`) and English across all interfaces, labels, and forms.
+See [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md) for the pre-pilot checklist.
 
 ---
 
-## 🎨 Design System & Visual Language
+## What the prototype demonstrates
 
-Bhojana follows a modern split-view dashboard architecture inspired by high-density operational web apps:
+1. **Public landing view + App Portal toggle:** a marketing-style Kerala landing page with a switch into the operational dashboard.
+2. **Donor and Receiver portals:** a visual role switcher that changes copy and workflow emphasis. There is no login or role-based access control.
+3. **Surplus feed and filters:** sample listings can be filtered by search text, distance, district, status, and dietary type. No real geolocation is used.
+4. **Donation forms:** Quick Post and Event Pre-Notice forms validate input and append a listing to the in-memory list for the session.
+5. **Claim and handover flow:** claiming updates local state and assigns sample recipient details; the handover dialog records completion in memory.
+6. **Demo handover token:** the PIN dialog rejects empty, non-numeric, or non-matching tokens. The expected token is deliberately shown in the dialog for walkthrough purposes; a production build would never do that.
+7. **Supporting screens:** leaderboard/Karma, rewards catalogue, verified receivers directory, impact ledger, and trust/FSSAI profile are illustrative screens populated with sample data.
+8. **Partial language toggle:** switches the header, search hint, and a few landing strings between English and Malayalam. Most of the interface remains English.
+
+---
+
+## Not implemented yet
+
+Before any real-world pilot, the following would be required:
+
+- Authentication, secure role-based access, and organisation accounts
+- Backend and database with persistence, concurrency handling, and audit history
+- Real geolocation, maps, and geofenced distance filtering
+- Ticking transit timers, expiry jobs, and automatic re-listing
+- Actual calling, WhatsApp/SMS, and push notifications
+- Organisation verification (NGO Darpan, FSSAI, LSG) and admin review
+- Food-safety declarations, incident reporting, and record retention
+- Privacy policy, consent, account deletion, and data-protection controls
+- Complete Malayalam/English localization and an accessibility audit
+- Meaningful automated tests (currently one widget smoke test)
+
+---
+
+## Intended product boundary
+
+- **No in-house delivery fleet:** the intended model is direct self-pickup by receivers using their own volunteers, staff, or vehicles.
+- **No live courier GPS tracking:** the platform coordinates handover; it does not track riders.
+- **Direct communication (planned):** masked calling and messaging would unlock after a claim in a production build. In this prototype the buttons only show a message, and sample phone numbers are displayed unmasked.
+- **Compliance is not implemented:** nothing in this repository certifies FSSAI, LSG, or Good Samaritan compliance. A real product would need legal and food-safety review and must implement applicable surplus-food regulations.
+
+---
+
+## Design system
 
 | Design Element | Token / Value | Application |
 | :--- | :--- | :--- |
-| **Terracotta** | `#C85A32` | Primary calls to action, Quick Post triggers, active pins |
-| **Elayila Green** | `#2E6F40` | Verified badges, WhatsApp actions, FSSAI compliance seals |
-| **Dark Charcoal** | `#141814` | High-contrast operational sidebar navigation |
+| **Terracotta** | `#D45B34` | Primary calls to action, Quick Post triggers, active pins |
+| **Elayila Green** | `#2A5C3B` | Verified badges, WhatsApp-styled actions, FSSAI-styled seals |
+| **Dark Charcoal** | `#1E221E` | Primary typography, high-contrast outlines |
 | **Cream Canvas** | `#FAF6F0` | Warm, low-strain background canvas |
-| **Soft Sand** | `#E8DFD1` | Crisp 1px card borders and subtle dividers |
+| **Soft Sand** | `#E8DFD1` | 1px card borders and subtle dividers |
 
 ---
 
-## 📱 Application Modules & Navigation
+## Technology and architecture
 
-1. **Active Surplus Radar (Feed & Inspector):** Split-view desktop/tablet interface with real-time lot feed on the left and comprehensive coordination inspector on the right.
-2. **Active Connections:** Live overview of currently claimed batches under active 45-minute transit countdowns.
-3. **Impact Ledger:** Verified ledger of salvaged meals, averted methane emissions, and institutional feeding milestones.
-4. **Verified NGOs Registry:** Transparent directory of verified local shelters, children's homes, and community kitchens with Darpan IDs and LSG wards.
-5. **Trust, Safety & FSSAI Profile:** Institutional KYC credentials, hygiene audit scores, Good Samaritan legal guidelines, and FSSAI declarations.
-
----
-
-## 🛠️ Technology Stack
-
-- **Framework:** [Flutter](https://flutter.dev) (Channel stable, 3.x)
-- **Language:** Dart 3.x
-- **Target Platforms:** Web (Chrome, Edge, Safari), Android, iOS, Windows, macOS, Linux
-- **Architecture:** Responsive split-screen desktop & adaptive single-column mobile view
-- **State Model:** In-memory reactive state with model-driven coordination steps and validation
+- **Framework:** Flutter (Dart 3.x)
+- **State:** local, in-memory `StatefulWidget` state; no persistence or third-party packages
+- **Code layout:** nearly all UI, sample data, and state logic currently live in `lib/main.dart` (~5.6k lines) with data models in `lib/models/donation.dart`
+- **Targets:** responsive Flutter web/desktop/mobile layouts; GitHub Actions builds and deploys the web build to GitHub Pages
 
 ---
 
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (version 3.22.0 or newer)
+
+- Flutter SDK 3.22.0 or newer (Dart 3.x)
 - Git
-- Google Chrome (for web deployment and testing)
+- Google Chrome for web development
 
-### Installation
+### Run locally
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/fdapp.git
-   cd fdapp
-   ```
+```bash
+flutter pub get
+flutter run -d chrome
+```
 
-2. **Install Flutter dependencies:**
-   ```bash
-   flutter pub get
-   ```
+### Test and analyze
 
-3. **Run the app in Chrome (Web):**
-   ```bash
-   flutter run -d chrome
-   ```
+```bash
+flutter analyze
+flutter test   # currently runs one widget smoke test
+```
 
-4. **Run tests & static analysis:**
-   ```bash
-   flutter test
-   flutter analyze
-   ```
+### Build for web
 
-5. **Build for production web:**
-   ```bash
-   flutter build web --release
-   ```
-
----
-
-## 📂 Project Structure
-
-```text
-fdapp/
-├── lib/
-│   ├── main.dart               # Main application entry, dashboard, split views, and theme tokens
-│   └── models/
-│       └── donation.dart       # Core data models: DonationListing, CoordinationStep, Enums
-├── test/
-│   └── widget_test.dart        # Unit and widget smoke tests
-├── web/
-│   ├── index.html              # Web entry point with Bhojana branding & viewport metadata
-│   └── manifest.json           # PWA manifest configurations
-└── pubspec.yaml                # Dependencies, assets, and project configurations
+```bash
+flutter build web --release
 ```
 
 ---
 
-## ⚖️ Food Safety & Legal Protections
+## Project structure
 
-- **FSSAI Surplus Food Regulations (2019):** Donors must only donate clean, wholesome, untouched food kept within safe thermal limits (hot food ≥ 60°C, chilled food ≤ 5°C).
-- **Good Samaritan Protections:** Under Section 317 of the Kerala Municipality Act and national legal frameworks, bona fide donors donating surplus food in good faith without commercial consideration are protected from civil and criminal liability.
+```text
+fdapp/
+├── lib/
+│   ├── main.dart               # Prototype UI, theme, sample data, and in-memory state
+│   └── models/
+│       └── donation.dart       # Core data models and enums
+├── test/
+│   └── widget_test.dart        # Widget smoke test
+├── docs/
+│   └── MVP_SCOPE.md            # Prototype scope and pre-pilot checklist
+├── web/                        # Flutter web entry point and PWA manifest
+├── .github/workflows/deploy.yml
+└── pubspec.yaml
+```
 
 ---
 
-## 🤝 Contributing & License
+## Contributing and license
 
-Contributions, feedback, and issue reports from civic tech developers, local self-governments, and food recovery networks are warmly welcomed.
+Feedback on the concept, flows, and UI is welcome. Contributions should keep prototype-only behavior clearly labeled.
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+No license file is included in this repository yet. Add a `LICENSE` file before distributing or reusing the code.

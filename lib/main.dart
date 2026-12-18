@@ -1,8 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'models/donation.dart';
+import 'portals/donor_portal.dart';
+import 'portals/receiver_portal.dart';
+import 'services/donation_repository.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DonationRepository.instance.init();
   runApp(const BhojanaApp());
 }
 
@@ -256,6 +261,8 @@ class _BhojanaAppState extends State<BhojanaApp> {
   @override
   void initState() {
     super.initState();
+    _activeRole = DonationRepository.instance.activeRoleNotifier.value;
+    _isMalayalam = DonationRepository.instance.isMalayalamNotifier.value;
     _selectedListing = _listings.first;
   }
 
@@ -353,8 +360,14 @@ class _BhojanaAppState extends State<BhojanaApp> {
         onAddListing: _addListing,
         onClaimListing: _claimListing,
         onCompleteHandover: _completeHandover,
-        onToggleLanguage: () => setState(() => _isMalayalam = !_isMalayalam),
-        onToggleRole: (r) => setState(() => _activeRole = r),
+        onToggleLanguage: () {
+          setState(() => _isMalayalam = !_isMalayalam);
+          DonationRepository.instance.toggleLanguage();
+        },
+        onToggleRole: (r) {
+          setState(() => _activeRole = r);
+          DonationRepository.instance.setActiveRole(r);
+        },
       ),
     );
   }
@@ -479,7 +492,6 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final showSidebar = screenWidth >= 850;
     final isDesktop = screenWidth >= 1100;
 
     if (_showWebsiteLanding) {
@@ -488,6 +500,26 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
         body: _buildPublicWebsiteLandingView(context, isDesktop),
       );
     }
+
+    // Developer fallback to legacy unified console if explicitly triggered
+    if (_activeNav == 99) {
+      return _buildLegacyConsole(context, screenWidth >= 850, isDesktop);
+    }
+
+    if (_currentRole == 'Donor') {
+      return DonorPortal(
+        onSwitchToReceiver: () => _switchRole('Community Receiver'),
+        onOpenWebsite: () => setState(() => _showWebsiteLanding = true),
+      );
+    }
+
+    return ReceiverPortal(
+      onSwitchToDonor: () => _switchRole('Donor'),
+      onOpenWebsite: () => setState(() => _showWebsiteLanding = true),
+    );
+  }
+
+  Widget _buildLegacyConsole(BuildContext context, bool showSidebar, bool isDesktop) {
 
     final filteredListings = widget.listings.where((d) {
       if (_filterStatus == 'Available' && d.status != DonationStatus.available) return false;
@@ -1619,6 +1651,11 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
         statusBg = const Color(0xFFF1F5F9);
         statusColor = const Color(0xFF64748B);
         statusLabel = 'PIN Authenticated';
+        break;
+      case DonationStatus.cancelled:
+        statusBg = const Color(0xFFFEE2E2);
+        statusColor = const Color(0xFFDC2626);
+        statusLabel = 'Cancelled / Released';
         break;
     }
 
