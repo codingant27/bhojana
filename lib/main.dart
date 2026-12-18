@@ -395,7 +395,7 @@ class _BhojanaAppState extends State<BhojanaApp> {
           ),
           CoordinationStep(
             title: 'Dual PIN Handshake Authenticated',
-            description: 'Direct exchange completed successfully. Logged to Kerala Impact Ledger.',
+            description: 'Direct exchange completed successfully. Logged to India National Impact Ledger.',
             timestamp: 'Just now',
             isCompleted: true,
             isCurrent: true,
@@ -474,7 +474,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   int _leaderboardTabIndex = 0; // 0: Top Donors, 1: Top Receivers & Citizens
   int _userKarmaBalance = 1240; // Bhojana Karma Credits Balance
   String _filterStatus = 'All';
-  String _selectedDistrict = 'All Kerala';
+  String _selectedDistrict = 'All India';
   double _maxDistanceFilter = 10.0; // Proximity Radar: 3km, 5km, 10km, 25km (All)
   String _searchQuery = '';
   final ValueNotifier<int> _inspectionVersion = ValueNotifier<int>(0);
@@ -588,7 +588,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       if (_filterStatus == 'Available' && d.status != DonationStatus.available) return false;
       if (_filterStatus == 'Claimed' && d.status != DonationStatus.claimed) return false;
       if (_filterStatus == 'Completed' && d.status != DonationStatus.completed) return false;
-      if (_selectedDistrict != 'All Kerala' && d.district != _selectedDistrict) return false;
+      if (_selectedDistrict != 'All India' && d.district != _selectedDistrict) return false;
       if (_maxDistanceFilter < 900.0 && d.distanceKm > _maxDistanceFilter) return false;
       if (_searchQuery.trim().isNotEmpty) {
         final query = _searchQuery.trim().toLowerCase();
@@ -746,7 +746,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           _sidebarItem(0, Icons.radar_outlined, Icons.radar, 'Surplus Radar', '${widget.listings.length}'),
           _sidebarItem(1, Icons.timer_outlined, Icons.timer, 'Active Handoffs', '${widget.listings.where((l) => l.status == DonationStatus.claimed).length}'),
           _sidebarItem(2, Icons.emoji_events_outlined, Icons.emoji_events, 'Leaderboard & Rewards', 'Karma'),
-          _sidebarItem(3, Icons.balance_outlined, Icons.balance, 'Impact Ledger', 'Kerala'),
+          _sidebarItem(3, Icons.balance_outlined, Icons.balance, 'Impact Ledger', 'India'),
           _sidebarItem(4, Icons.people_outline, Icons.people, 'Verified Receivers', 'Citizens'),
           _sidebarItem(5, Icons.health_and_safety_outlined, Icons.health_and_safety, 'Trust & Safety', 'FSSAI'),
 
@@ -1556,7 +1556,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
     final totalServings = widget.listings.fold<int>(0, (s, i) => s + i.servings);
     final statusTabs = ['All', 'Available', 'Claimed', 'Completed'];
     final distances = [3.0, 5.0, 10.0, 25.0, 999.0];
-    final districts = ['All Kerala', 'Ernakulam', 'Thiruvananthapuram', 'Thrissur', 'Kozhikode'];
+    final districts = ['All India', 'Delhi NCR', 'Mumbai', 'Bengaluru', 'Kochi', 'Thiruvananthapuram', 'Thrissur', 'Kozhikode'];
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -3155,8 +3155,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       KarmaReward(
         id: 'r1',
         title: '15% Partner Dining & Bakery Voucher',
-        provider: 'Kerala Hotel & Restaurant Association (KHRA)',
-        description: 'Redeemable across 45+ partner restaurants, bakeries, and cafes in Ernakulam, Thrissur & Kozhikode.',
+        provider: 'Federation of Hotel & Restaurant Associations of India (FHRAI)',
+        description: 'Redeemable across partner restaurants, bakeries, and cafes in major Indian cities.',
         pointsCost: 300,
         iconName: 'restaurant',
         category: 'Dining Discount',
@@ -3173,7 +3173,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       KarmaReward(
         id: 'r3',
         title: '80G Tax Exemption Impact Statement',
-        provider: 'Bhojana Decentralized Relief Trust',
+        provider: 'Bhojana Decentralized Relief Trust (India)',
         description: 'Digitally signed tax impact certificate declaring market valuation of meals donated for financial audit & 80G benefit.',
         pointsCost: 500,
         iconName: 'description',
@@ -3181,8 +3181,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       ),
       KarmaReward(
         id: 'r4',
-        title: 'Kerala LSG Ward Hero Commendation',
-        provider: 'Local Self-Government Dept (Grama Panchayat / Municipality)',
+        title: 'India Civic Ward Hero Commendation',
+        provider: 'Ministry of Housing and Urban Affairs & Municipal Corporations',
         description: 'Official civic honor certificate signed by Municipal Ward Councillor recognizing active surplus food salvaging.',
         pointsCost: 400,
         iconName: 'military_tech',
@@ -3191,7 +3191,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       KarmaReward(
         id: 'r5',
         title: '5kg Organic Soil & Bio-Compost Bag',
-        provider: 'Clean Kerala Mission & Decentralized Composting Hubs',
+        provider: 'Swachh Bharat Clean India Mission & Composting Hubs',
         description: 'Collect a complimentary 5kg nutrient-rich bio-compost bag from your local ward agricultural center for home gardens.',
         pointsCost: 200,
         iconName: 'eco',
@@ -3200,8 +3200,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       KarmaReward(
         id: 'r6',
         title: 'Community Grocery Mart Coupon (₹250)',
-        provider: 'Supplyco & Kudumbashree Community Marts',
-        description: 'Direct discount on rice, lentils, and daily groceries at Kudumbashree or Supplyco outlets across all Kerala districts.',
+        provider: 'National Cooperative Consumers Federation (NCCF)',
+        description: 'Direct discount on rice, lentils, and daily groceries at authorized government fair-price stores across all Indian districts.',
         pointsCost: 600,
         iconName: 'shopping_bag',
         category: 'Grocery Voucher',
@@ -3383,7 +3383,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Kerala Municipal Leaderboard',
+                  'India Municipal Leaderboard',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
                 ),
                 Text(
@@ -3802,12 +3802,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       padding: const EdgeInsets.all(24),
       children: [
         const Text(
-          'Bhojana Kerala Impact Ledger',
+          'Bhojana India Impact Ledger',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: BhojanaColors.charcoal),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Immutable record of surplus food salvaged and directly transferred across Kerala municipal wards.',
+          'Immutable record of surplus food salvaged and directly transferred across India municipal wards.',
           style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
         ),
         const SizedBox(height: 20),
@@ -4206,7 +4206,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
 
   // ==========================================
   // PUBLIC WEBSITE LANDING VIEW
-  // (Full-fledged consumer-facing Kerala website)
+  // (Full-fledged consumer-facing India website)
   // ==========================================
   Widget _buildPublicWebsiteLandingView(BuildContext context, bool isDesktop) {
     return SingleChildScrollView(
@@ -4301,7 +4301,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     ],
                   ),
                   const Text(
-                    'Kerala Zero-Waste Food Rescue',
+                    'India Zero-Waste Food Rescue',
                     style: TextStyle(color: Color(0xFF6B7280), fontSize: 11),
                   ),
                 ],
@@ -4606,8 +4606,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     const SizedBox(width: 8),
                     Text(
                       widget.isMalayalam
-                          ? 'കേരളത്തിലെ വാണിജ്യ ഭക്ഷ്യ പാഴാക്കൽ വിരുദ്ധ ശൃംഖല'
-                          : "KERALA'S COMMERCIAL ZERO-FOOD-WASTE RESCUE PROTOCOL",
+                          ? 'ഇന്ത്യയിലെ വാണിജ്യ ഭക്ഷ്യ പാഴാക്കൽ വിരുദ്ധ ശൃംഖല'
+                          : "INDIA'S COMMERCIAL ZERO-FOOD-WASTE RESCUE PROTOCOL",
                       style: const TextStyle(
                         color: BhojanaColors.elayilaGreen,
                         fontSize: 11.5,
@@ -4641,8 +4641,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 constraints: const BoxConstraints(maxWidth: 780),
                 child: Text(
                   widget.isMalayalam
-                      ? 'കേരളത്തിലെ ഹോട്ടലുകൾ, കാറ്ററർമാർ, കൺവെൻഷൻ സെന്ററുകൾ എന്നിവയിൽ നിന്നുള്ള അധിക ഭക്ഷണം തദ്ദേശീയ പൗരന്മാരിലേക്കും വിതരണ കേന്ദ്രങ്ങളിലേക്കും എത്തിക്കുന്നു. 30 സെക്കൻഡ് സർപ്ലസ് ലിസ്റ്റിംഗ്, 80G ടാക്സ് സർട്ടിഫിക്കറ്റ്, കിച്ചൺ ലോഡിംഗ് ബേയിലെ നേരിട്ടുള്ള സെൽഫ്-പിക്കപ്പ്.'
-                      : "Kerala's dedicated anti-waste protocol built for Hotels, Banquets, Caterers, and Restaurant Kitchen Leads. Prevent edible food from reaching landfills with 30-second surplus declaration, Section 80G tax deductions, and verified community self-pickup at your loading bay.",
+                      ? 'ഇന്ത്യയിലെ ഹോട്ടലുകൾ, കാറ്ററർമാർ, കൺവെൻഷൻ സെന്ററുകൾ എന്നിവയിൽ നിന്നുള്ള അധിക ഭക്ഷണം തദ്ദേശീയ പൗരന്മാരിലേക്കും വിതരണ കേന്ദ്രങ്ങളിലേക്കും എത്തിക്കുന്നു. 30 സെക്കൻഡ് സർപ്ലസ് ലിസ്റ്റിംഗ്, 80G ടാക്സ് സർട്ടിഫിക്കറ്റ്, കിച്ചൺ ലോഡിംഗ് ബേയിലെ നേരിട്ടുള്ള സെൽഫ്-പിക്കപ്പ്.'
+                      : "India's dedicated anti-waste protocol built for Hotels, Banquets, Caterers, and Restaurant Kitchen Leads. Prevent edible food from reaching landfills with 30-second surplus declaration, Section 80G tax deductions, and verified community self-pickup at your loading bay.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: isDesktop ? 16 : 14,
@@ -5358,7 +5358,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                             _buildFeatureBullet('30-second rapid dispatch for bulk banquet, hotel or restaurant surplus'),
                             _buildFeatureBullet('Section 80G digital tax deduction certificates with automated audit trail'),
                             _buildFeatureBullet('Official FSSAI Zero-Waste Green Seal for your establishment'),
-                            _buildFeatureBullet('Full legal immunity under Kerala Good Samaritan food sharing regulations'),
+                            _buildFeatureBullet('Full legal immunity under Indian Good Samaritan and FSSAI food sharing regulations'),
                             _buildFeatureBullet('Zero organic waste disposal tipping fees & corporate ESG rating boost'),
                             const SizedBox(height: 24),
                             SizedBox(
@@ -5533,7 +5533,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Every kilogram of surplus rescued earns Karma credits redeemable across Kerala.',
+                'Every kilogram of surplus rescued earns Karma credits redeemable across India.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
               ),
@@ -5543,10 +5543,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 spacing: 16,
                 runSpacing: 16,
                 children: [
-                  _buildRewardPreviewCard('Milma Snack & Tea Voucher', '150 Karma', Icons.local_cafe, const Color(0xFF0284C7)),
+                  _buildRewardPreviewCard('Dairy & Snack Voucher', '150 Karma', Icons.local_cafe, const Color(0xFF0284C7)),
                   _buildRewardPreviewCard('Indian Coffee House 25% Off', '300 Karma', Icons.restaurant_menu, BhojanaColors.terracotta),
-                  _buildRewardPreviewCard('Kerala Organic Farm Basket', '500 Karma', Icons.shopping_basket, BhojanaColors.elayilaGreen),
-                  _buildRewardPreviewCard('LSG Ward Hero Certificate', '800 Karma', Icons.workspace_premium, const Color(0xFF7C3AED)),
+                  _buildRewardPreviewCard('Indian Organic Farm Basket', '500 Karma', Icons.shopping_basket, BhojanaColors.elayilaGreen),
+                  _buildRewardPreviewCard('Civic Ward Hero Certificate', '800 Karma', Icons.workspace_premium, const Color(0xFF7C3AED)),
                 ],
               ),
               const SizedBox(height: 24),
@@ -5636,7 +5636,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           child: Column(
             children: [
               Text(
-                'Voices from Across Kerala',
+                'Voices from Across India',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: isDesktop ? 30 : 22,
@@ -5752,8 +5752,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 children: [
                   _buildTrustBadge('FSSAI Compliant', 'Safe Food Share Norms', Icons.health_and_safety),
                   _buildTrustBadge('Kudumbashree CDS', 'Grassroots Network Sync', Icons.diversity_1),
-                  _buildTrustBadge('KHRA Endorsement', 'Kerala Hotel Association', Icons.verified),
-                  _buildTrustBadge('LSGD Kerala', 'Ward Committee Aligned', Icons.account_balance),
+                  _buildTrustBadge('FHRAI Endorsement', 'National Hotel Association', Icons.verified),
+                  _buildTrustBadge('Civic Bodies of India', 'Ward Committee Aligned', Icons.account_balance),
                 ],
               ),
             ],
@@ -5811,7 +5811,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           child: Column(
             children: [
               const Text(
-                'Ready to Transform Kerala’s Food Surplus?',
+                'Ready to Transform India’s Food Surplus?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 28,
@@ -5822,7 +5822,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Join thousands of donors, citizens, and receivers building a zero-hunger, zero-waste Kerala.',
+                'Join thousands of donors, citizens, and receivers building a zero-hunger, zero-waste India.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Color(0xFFD1D5DB)),
               ),
@@ -5904,7 +5904,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       ),
                       const SizedBox(width: 10),
                       const Text(
-                        'Bhojana Kerala • ഭോജന',
+                        'Bhojana India • ഭോജന',
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ],
@@ -5925,7 +5925,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 runSpacing: 8,
                 children: [
                   Text(
-                    '© 2026 Bhojana Decentralized Food Rescue Network. Compliant with FSSAI & LSGD Kerala.',
+                    '© 2026 Bhojana Decentralized Food Rescue Network. Compliant with FSSAI & Municipal Authorities across India.',
                     style: TextStyle(color: Color(0xFF6B7280), fontSize: 11),
                   ),
                   Text(

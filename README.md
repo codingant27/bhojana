@@ -7,7 +7,7 @@
 > **"സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം"**  
 > *(Bridging Abundance, Sharing Dignity)*
 
-**Bhojana** (ഭോജന) is an interactive Flutter prototype exploring how a Kerala-focused food-rescue network could connect commercial food donors (banquet halls, caterers, hotels, bakeries, community kitchens) with community receivers (citizens, volunteers, shelters, and feeding programmes) for direct self-pickup.
+**Bhojana** (ഭോജന) is an interactive Flutter prototype exploring how an India-wide food-rescue network could connect commercial food donors (banquet halls, caterers, hotels, bakeries, community kitchens) with community receivers (citizens, volunteers, shelters, and feeding programmes) for direct self-pickup.
 
 ---
 
@@ -28,7 +28,7 @@ See [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md) for the pre-pilot checklist.
 
 ## What the prototype demonstrates
 
-1. **Public landing view + App Portal toggle:** a marketing-style Kerala landing page with a switch into the operational dashboard.
+1. **Public landing view + App Portal toggle:** a marketing-style India national landing page with a switch into the operational dashboard.
 2. **Donor and Receiver portals:** a visual role switcher that changes copy and workflow emphasis. There is no login or role-based access control.
 3. **Surplus feed and filters:** sample listings can be filtered by search text, distance, district, status, and dietary type. No real geolocation is used.
 4. **Donation forms:** Quick Post and Event Pre-Notice forms validate input and append a listing to the in-memory list for the session.

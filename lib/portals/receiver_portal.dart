@@ -595,7 +595,7 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
                         icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: BhojanaColors.terracotta),
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: BhojanaColors.charcoal),
                         items: const [
-                          DropdownMenuItem(value: 'All', child: Text('All Kerala')),
+                          DropdownMenuItem(value: 'All', child: Text('All India')),
                           DropdownMenuItem(value: 'Ernakulam', child: Text('Ernakulam')),
                           DropdownMenuItem(value: 'Thiruvananthapuram', child: Text('Trivandrum')),
                           DropdownMenuItem(value: 'Thrissur', child: Text('Thrissur')),
@@ -1870,9 +1870,9 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
     final rewards = [
       KarmaReward(
         id: '1',
-        title: 'Milma Fresh Milk & Ghee Voucher',
-        provider: 'Kerala Co-operative Milk Federation (Milma)',
-        description: 'Get ₹150 off at any authorized Milma booth in Kerala.',
+        title: 'Fresh Milk & Dairy Essentials Voucher',
+        provider: 'National Dairy Network / Amul & Regional Co-operatives',
+        description: 'Get ₹150 off at any authorized dairy and essentials booth across India.',
         pointsCost: 150,
         iconName: 'store',
         category: 'Dairy Products',
@@ -1888,8 +1888,8 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
       ),
       KarmaReward(
         id: '3',
-        title: 'Suchitwa Mission Organic Compost Bag',
-        provider: 'Kerala Suchitwa Mission',
+        title: 'Clean India Organic Compost Bag',
+        provider: 'Swachh Bharat Clean India Mission',
         description: 'Free 10kg enriched organic compost bag for home or community gardening.',
         pointsCost: 100,
         iconName: 'compost',

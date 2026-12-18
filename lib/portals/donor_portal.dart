@@ -422,7 +422,7 @@ class _DonorPortalState extends State<DonorPortal> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Protected under Kerala Good Samaritan Food Donation Guidelines.',
+                    'Protected under Indian Good Samaritan & FSSAI Food Donation Guidelines.',
                     style: TextStyle(color: Colors.white60, fontSize: 10),
                   ),
                 ],
@@ -1132,8 +1132,8 @@ class _DonorPortalState extends State<DonorPortal> {
                             const SizedBox(height: 2),
                             Text(
                               isMalayalam
-                                  ? 'ഭക്ഷണം ശുചിത്വ മാനദണ്ഡങ്ങൾ പാലിച്ചു തയ്യാറാക്കിയതാണെന്നും ഉപഭോഗത്തിന് സുരക്ഷിതമാണെന്നും സാക്ഷ്യപ്പെടുത്തുന്നു (FSSAI). കേരള ഗുഡ് സമരിറ്റൻ സംരക്ഷണം ബാധകം.'
-                                  : 'I declare under FSSAI surplus food regulations that this food is hygienic, uncontaminated, and fit for human consumption. Protected under Kerala Good Samaritan Law.',
+                                  ? 'ഭക്ഷണം ശുചിത്വ മാനദണ്ഡങ്ങൾ പാലിച്ചു തയ്യാറാക്കിയതാണെന്നും ഉപഭോഗത്തിന് സുരക്ഷിതമാണെന്നും സാക്ഷ്യപ്പെടുത്തുന്നു (FSSAI). ഇന്ത്യൻ ഗുഡ് സമരിറ്റൻ സംരക്ഷണം ബാധകം.'
+                                  : 'I declare under FSSAI surplus food regulations that this food is hygienic, uncontaminated, and fit for human consumption. Protected under Indian Good Samaritan Law & FSSAI Regulations.',
                               style: const TextStyle(fontSize: 11, color: Colors.black54),
                             ),
                           ],
@@ -1863,7 +1863,7 @@ class _DonorPortalState extends State<DonorPortal> {
               const Text(
                 'Issued to: Malabar Spice Convention Hotel • PAN: AABCM8821K\n'
                 'In-kind valuation: ₹1,42,800 under CSR Food Salvage & Good Samaritan Circular 2024.\n'
-                'Recognized by Govt. of Kerala LSGD & Ministry of Corporate Affairs.',
+                'Recognized by Ministry of Housing & Urban Affairs (MoHUA) & Ministry of Corporate Affairs, Govt. of India.',
                 style: TextStyle(fontSize: 12, height: 1.6, color: Colors.black87),
               ),
             ],
@@ -2030,7 +2030,7 @@ class _DonorPortalState extends State<DonorPortal> {
 
               _buildProfileRow('FSSAI Central Licence', '11321008000452 (Valid until Nov 2027)'),
               _buildProfileRow('Kitchen Category', 'Hotel & Banquet Facility (Capacity > 1000 meals/day)'),
-              _buildProfileRow('Kitchen Address', 'Civil Station Road, near InfoPark Phase 1, Kakkanad, Kochi, Kerala 682030'),
+              _buildProfileRow('Kitchen Address', 'Civil Station Road, near InfoPark Phase 1, Kakkanad, Kochi, India 682030'),
               _buildProfileRow('Loading Bay Instructions', 'Rear Gate #2 - Direct Cargo Ramp to Commercial Kitchen Service Deck'),
               _buildProfileRow('Executive Chef / Lead', 'Chef Faizal Rahman (+91 98470 12345)'),
               _buildProfileRow('Safety Lead', 'Rajan Pillai (Hygiene Officer #HY-992)'),
@@ -2097,7 +2097,7 @@ class _DonorPortalState extends State<DonorPortal> {
           ),
           const SizedBox(height: 20),
 
-          // Kerala Good Samaritan Legal Card
+          // Indian Good Samaritan Legal Card
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -2115,12 +2115,12 @@ class _DonorPortalState extends State<DonorPortal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
                       Text(
-                        'Kerala Good Samaritan Food Donation Legal Immunity',
+                        'Indian Good Samaritan Food Donation Legal Immunity',
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: BhojanaColors.elayilaGreen),
                       ),
                       SizedBox(height: 6),
                       Text(
-                        'Under national FSSAI regulations and Kerala State Food Safety norms, food donors donating surplus in good faith with due care cannot be held civilly or criminally liable for unforeseen incidents. Bhojana\'s digital declaration and PIN handshake serve as statutory proof of clean handover.',
+                        'Under national FSSAI regulations and Indian Food Safety norms, food donors donating surplus in good faith with due care cannot be held civilly or criminally liable for unforeseen incidents. Bhojana\'s digital declaration and PIN handshake serve as statutory proof of clean handover.',
                         style: TextStyle(fontSize: 12, height: 1.5, color: Colors.black87),
                       ),
                     ],
