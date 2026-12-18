@@ -6,11 +6,13 @@ import '../theme/bhojana_theme.dart';
 class ReceiverPortal extends StatefulWidget {
   final VoidCallback onSwitchToDonor;
   final VoidCallback onOpenWebsite;
+  final int initialTab;
 
   const ReceiverPortal({
     super.key,
     required this.onSwitchToDonor,
     required this.onOpenWebsite,
+    this.initialTab = 0,
   });
 
   @override
@@ -18,7 +20,21 @@ class ReceiverPortal extends StatefulWidget {
 }
 
 class _ReceiverPortalState extends State<ReceiverPortal> {
-  int _selectedTab = 0; // 0: Feed, 1: My Claims, 2: PIN Handoff, 3: Profile & LSG, 4: Karma & Rewards, 5: Impact & History, 6: Food Safety
+  late int _selectedTab; // 0: Feed, 1: My Claims, 2: PIN Handoff, 3: Profile & LSG, 4: Karma & Rewards, 5: Impact & History, 6: Food Safety
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTab = widget.initialTab;
+  }
+
+  @override
+  void didUpdateWidget(covariant ReceiverPortal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      _selectedTab = widget.initialTab;
+    }
+  }
 
   // Filters
   double _radiusFilterKm = 10.0;
@@ -840,21 +856,36 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
                   const Spacer(),
 
                   // Save Bookmark Icon Button Pill
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.92),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Saved "${item.title}" to offline saved list'),
+                            duration: const Duration(seconds: 2),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-                      ],
+                        child: const Icon(Icons.bookmark_border, size: 17, color: BhojanaColors.charcoal),
+                      ),
                     ),
-                    child: const Icon(Icons.bookmark_border, size: 17, color: BhojanaColors.charcoal),
                   ),
                 ],
               ),
@@ -927,26 +958,31 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
   }
 
   Widget _buildRadarSurplusCard(BuildContext context, DonationListing item, bool isMalayalam) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 18),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _showClaimDialog(context, item, isMalayalam),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: BhojanaColors.sand),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: BhojanaColors.sand),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // AllTrails Hero Photography Banner with Overlay Badges
-          _buildCardImageBanner(item),
-          const SizedBox(height: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // AllTrails Hero Photography Banner with Overlay Badges
+              _buildCardImageBanner(item),
+              const SizedBox(height: 14),
 
           // AllTrails Trail Title & Location
           Padding(
@@ -1144,14 +1180,17 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   onPressed: () => _showClaimDialog(context, item, isMalayalam),
+                  onLongPress: () => _showClaimDialog(context, item, isMalayalam),
                 ),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   void _showClaimDialog(BuildContext context, DonationListing item, bool isMalayalam) {
     showDialog(

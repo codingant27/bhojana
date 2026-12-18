@@ -569,12 +569,14 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
 
     if (_currentRole == 'Donor') {
       return DonorPortal(
+        initialTab: _activeNav,
         onSwitchToReceiver: () => _switchRole('Community Receiver'),
         onOpenWebsite: () => setState(() => _showWebsiteLanding = true),
       );
     }
 
     return ReceiverPortal(
+      initialTab: _activeNav,
       onSwitchToDonor: () => _switchRole('Donor'),
       onOpenWebsite: () => setState(() => _showWebsiteLanding = true),
     );
@@ -4334,6 +4336,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               if (isDesktop) ...[
                 _websiteNavLink('Live Radar', () {
+                  _switchRole('Community Receiver');
                   setState(() {
                     _showWebsiteLanding = false;
                     _activeNav = 0;
@@ -4342,19 +4345,19 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 _websiteNavLink('Leaderboard & Karma', () {
                   setState(() {
                     _showWebsiteLanding = false;
-                    _activeNav = 2;
+                    _activeNav = 4;
                   });
                 }),
                 _websiteNavLink('Impact Ledger', () {
                   setState(() {
                     _showWebsiteLanding = false;
-                    _activeNav = 3;
+                    _activeNav = _currentRole == 'Donor' ? 4 : 5;
                   });
                 }),
                 _websiteNavLink('Trust & FSSAI', () {
                   setState(() {
                     _showWebsiteLanding = false;
-                    _activeNav = 5;
+                    _activeNav = 6;
                   });
                 }),
               ],
@@ -4686,7 +4689,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     ),
                     onPressed: () {
                       _switchRole('Donor');
-                      _openDonationForm(isEvent: false);
+                      setState(() {
+                        _showWebsiteLanding = false;
+                        _activeNav = 1;
+                      });
                     },
                   ),
                   OutlinedButton.icon(
@@ -4726,7 +4732,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     onPressed: () {
                       setState(() {
                         _showWebsiteLanding = false;
-                        _activeNav = 2;
+                        _activeNav = 4;
                       });
                     },
                   ),
@@ -4869,13 +4875,14 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   ),
                   TextButton.icon(
                     onPressed: () {
+                      _switchRole('Community Receiver');
                       setState(() {
                         _showWebsiteLanding = false;
                         _activeNav = 0;
                       });
                     },
                     icon: const Text(
-                      'View All on Map',
+                      'Explore Full Radar',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: BhojanaColors.terracotta),
                     ),
                     label: const Icon(Icons.arrow_forward, size: 16, color: BhojanaColors.terracotta),
@@ -4919,23 +4926,35 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
   Widget _buildWebsiteRadarCard(DonationListing listing, double width) {
     final imageUrl = _getListingImageUrl(listing);
 
-    return Container(
-      width: width,
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: BhojanaColors.sand),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+        onTap: () {
+          _switchRole('Community Receiver');
+          setState(() {
+            _showWebsiteLanding = false;
+            _activeNav = 0;
+          });
+          widget.onSelectListing(listing);
+        },
+        child: Container(
+          width: width,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: BhojanaColors.sand),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           // Photography Header
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -5065,11 +5084,12 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       elevation: 0,
                     ),
                     onPressed: () {
+                      _switchRole('Community Receiver');
                       setState(() {
                         _showWebsiteLanding = false;
-                        widget.onSelectListing(listing);
                         _activeNav = 0;
                       });
+                      widget.onSelectListing(listing);
                     },
                     child: Text(
                       listing.status == DonationStatus.available ? 'Claim in App (45m)' : 'View Handoff',
@@ -5082,8 +5102,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   // ------------------------------------------
   // HOW IT WORKS - 3-STEP PROTOCOL
@@ -5830,7 +5852,13 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     ),
                     icon: const Icon(Icons.add_circle_outline, size: 18),
                     label: const Text('Declare Food Batch Now (30s)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    onPressed: () => _openDonationForm(isEvent: false),
+                    onPressed: () {
+                      _switchRole('Donor');
+                      setState(() {
+                        _showWebsiteLanding = false;
+                        _activeNav = 1;
+                      });
+                    },
                   ),
                 ],
               ),

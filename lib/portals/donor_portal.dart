@@ -6,11 +6,13 @@ import '../theme/bhojana_theme.dart';
 class DonorPortal extends StatefulWidget {
   final VoidCallback onSwitchToReceiver;
   final VoidCallback onOpenWebsite;
+  final int initialTab;
 
   const DonorPortal({
     super.key,
     required this.onSwitchToReceiver,
     required this.onOpenWebsite,
+    this.initialTab = 0,
   });
 
   @override
@@ -18,8 +20,22 @@ class DonorPortal extends StatefulWidget {
 }
 
 class _DonorPortalState extends State<DonorPortal> {
-  int _selectedTab = 0; // 0: Dashboard, 1: Create Surplus, 2: Active Claims, 3: Handover Station, 4: Impact & 80G, 5: Kitchen Profile, 6: FSSAI Safety
+  late int _selectedTab; // 0: Dashboard, 1: Create Surplus, 2: Active Claims, 3: Handover Station, 4: Impact & 80G, 5: Kitchen Profile, 6: FSSAI Safety
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTab = widget.initialTab;
+  }
+
+  @override
+  void didUpdateWidget(covariant DonorPortal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      _selectedTab = widget.initialTab;
+    }
+  }
 
   // Create form state
   bool _isScheduledEvent = false;
