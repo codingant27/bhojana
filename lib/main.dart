@@ -89,7 +89,7 @@ class BhojanaApp extends StatefulWidget {
 
 class _BhojanaAppState extends State<BhojanaApp> {
   bool _isMalayalam = false;
-  String _activeRole = 'Community Receiver'; // 'Donor' or 'Community Receiver'
+  String _activeRole = 'Donor'; // Default to Commercial Donor (Priority)
 
   final List<DonationListing> _listings = [
     DonationListing(
@@ -1082,10 +1082,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.shield_outlined, color: BhojanaColors.elayilaGreen, size: 14),
+                  Icon(Icons.no_crash_outlined, color: BhojanaColors.elayilaGreen, size: 14),
                   SizedBox(width: 6),
                   Text(
-                    'Safety workflow (demo)',
+                    '🚫 Direct Loading-Bay Pickup Only • Zero Waste',
                     style: TextStyle(color: BhojanaColors.elayilaGreen, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -1274,68 +1274,105 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      isDonor ? '👨‍🍳 Donor Kitchen Dispatch' : '🤝 Citizen Surplus Radar',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: BhojanaColors.charcoal,
-                        letterSpacing: -0.3,
-                      ),
+          // Anti-Delivery / Zero-Waste Protocol Warning Pill
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFFECACA)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.no_crash_outlined, size: 16, color: Color(0xFFDC2626)),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '🚫 ZERO-WASTE PROTOCOL: Direct Loading-Bay Self-Pickup Only • Not a food delivery app (No Swiggy/Zomato riders)',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF991B1B),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: isDonor
-                            ? BhojanaColors.terracotta.withValues(alpha: 0.12)
-                            : const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isDonor
-                              ? BhojanaColors.terracotta.withValues(alpha: 0.3)
-                              : const Color(0xFFA7F3D0),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.circle,
-                            color: isDonor ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
-                            size: 7,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            isDonor ? 'Commercial Station' : 'Live Community Radar',
-                            style: TextStyle(
-                              color: isDonor ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Text(
+                isDonor ? '👨‍🍳 Donor Kitchen Dispatch' : '🤝 Citizen Surplus Radar',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: BhojanaColors.charcoal,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: isDonor
+                      ? BhojanaColors.terracotta.withValues(alpha: 0.12)
+                      : const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isDonor
+                        ? BhojanaColors.terracotta.withValues(alpha: 0.3)
+                        : const Color(0xFFA7F3D0),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      color: isDonor ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+                      size: 7,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isDonor ? 'Commercial Donor Station (Priority)' : 'Live Community Radar',
+                      style: TextStyle(
+                        color: isDonor ? BhojanaColors.terracotta : BhojanaColors.elayilaGreen,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  isDonor
-                      ? (widget.isMalayalam
-                          ? 'ഭക്ഷണ പാഴാക്കൽ തടയാം • അടുക്കളയിൽ നിന്നുള്ള മിച്ച ഭക്ഷണം ലിസ്റ്റ് ചെയ്യൂ'
-                          : 'Zero Food Waste Dispatch • Verify Arriving Receivers with Handover PIN')
-                      : (widget.isMalayalam
-                          ? 'സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം • നേരിട്ടുള്ള ഭക്ഷണ ഏകോപനം'
-                          : 'Decentralized Coordination • Direct Peer Self-Pickup • 1,240 Karma Credits Available'),
-              style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            isDonor
+                ? (widget.isMalayalam
+                    ? 'ഭക്ഷണ പാഴാക്കൽ തടയാം • അടുക്കളയിൽ നിന്നുള്ള മിച്ച ഭക്ഷണം ലിസ്റ്റ് ചെയ്യൂ'
+                    : 'Zero Food Waste Dispatch • Verify Arriving Receivers with Handover PIN')
+                : (widget.isMalayalam
+                    ? 'സമൃദ്ധി പങ്കുവെക്കാം, വിശപ്പകറ്റാം • നേരിട്ടുള്ള ഭക്ഷണ ഏകോപനം'
+                    : 'Decentralized Coordination • Direct Peer Self-Pickup • 1,240 Karma Credits Available'),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF6B7280)),
+          ),
           const SizedBox(height: 12),
-          if (isDonor)
+          if (isDonor) ...[
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildMiniPill('⚡ 30s Dispatch', BhojanaColors.terracotta),
+                _buildMiniPill('📜 80G Tax Deductions', const Color(0xFF0284C7)),
+                _buildMiniPill('🏅 FSSAI Green Seal', BhojanaColors.elayilaGreen),
+                _buildMiniPill('🛡️ Good Samaritan Immunity', const Color(0xFF7C3AED)),
+              ],
+            ),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -1362,9 +1399,24 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                   label: const Text('Event Booking', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
                   onPressed: () => _openDonationForm(isEvent: true),
                 ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: BhojanaColors.charcoal,
+                    side: const BorderSide(color: BhojanaColors.sand),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.receipt_long, size: 15, color: Color(0xFF0284C7)),
+                  label: const Text('80G Tax Ledger', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                  onPressed: () {
+                    setState(() {
+                      _activeNav = 3;
+                    });
+                  },
+                ),
               ],
-            )
-          else
+            ),
+          ] else
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -1382,6 +1434,21 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMiniPill(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
       ),
     );
   }
@@ -2107,6 +2174,27 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       const SizedBox(height: 1),
                       Text(item.pickupInstructions, style: const TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
                     ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFFECACA)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.no_crash_outlined, size: 14, color: Color(0xFFDC2626)),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Direct loading-bay self-pickup only • Not a delivery app (No Swiggy/Zomato riders)',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF991B1B)),
                   ),
                 ),
               ],
@@ -4363,6 +4451,45 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           constraints: const BoxConstraints(maxWidth: 1100),
           child: Column(
             children: [
+              // Anti-Delivery / Zero-Waste Protocol Warning & Clarification Banner
+              Container(
+                margin: const EdgeInsets.only(bottom: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFDC2626).withValues(alpha: 0.08),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.no_crash_outlined, size: 20, color: Color(0xFFB91C1C)),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        widget.isMalayalam
+                            ? '🚫 സ്വിഗ്ഗി/സൊമാറ്റോ പോലെയുള്ള ഫുഡ് ഡെലിവറി ആപ്പ് അല്ല · വാതിൽപ്പടി ഡെലിവറി ഇല്ല · കിച്ചൺ ലോഡിംഗ് ബേയിൽ നിന്ന് നേരിട്ടുള്ള സെൽഫ്-പിക്കപ്പ് മാത്രം'
+                            : '🚫 NOT A FOOD DELIVERY APP (No Swiggy/Zomato Model) · NO DOORSTEP DELIVERY · DIRECT KITCHEN LOADING-BAY SELF-PICKUP ONLY',
+                        style: const TextStyle(
+                          color: Color(0xFF991B1B),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.2,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
               // Mission Badge
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -4378,8 +4505,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     const SizedBox(width: 8),
                     Text(
                       widget.isMalayalam
-                          ? 'കേരളത്തിലെ ആദ്യത്തെ 45-മിനിറ്റ് ഫുഡ് റെസ്ക്യൂ ശൃംഖല'
-                          : "KERALA'S 45-MINUTE ZERO-WASTE FOOD RESCUE NETWORK",
+                          ? 'കേരളത്തിലെ വാണിജ്യ ഭക്ഷ്യ പാഴാക്കൽ വിരുദ്ധ ശൃംഖല'
+                          : "KERALA'S COMMERCIAL ZERO-FOOD-WASTE RESCUE PROTOCOL",
                       style: const TextStyle(
                         color: BhojanaColors.elayilaGreen,
                         fontSize: 11.5,
@@ -4395,8 +4522,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               // Headline
               Text(
                 widget.isMalayalam
-                    ? 'ഒരു തരിയും പാഴാക്കാതെ,\n45 മിനിറ്റിനുള്ളിൽ ഓരോ പാത്രത്തിലേക്കും.'
-                    : 'Bridging Surplus Food to Every Plate\nin Under 45 Minutes.',
+                    ? 'ഹോട്ടലുകളിലെയും കാറ്ററിംഗിലെയും മിച്ചഭക്ഷണം പാഴാകില്ല,\n30 സെക്കൻഡിൽ കമ്മ്യൂണിറ്റിയിലേക്ക്.'
+                    : "Zero Commercial Kitchen Waste.\nTurn Surplus into Community Blessings in 30s.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: isDesktop ? 44 : 28,
@@ -4413,8 +4540,8 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                 constraints: const BoxConstraints(maxWidth: 780),
                 child: Text(
                   widget.isMalayalam
-                      ? 'കേരളത്തിലെ ഹോട്ടലുകൾ, കാറ്ററർമാർ, വിവാഹ ഹാളുകൾ എന്നിവയിൽ നിന്നുള്ള അധിക ഭക്ഷണം തദ്ദേശീയ പൗരന്മാരിലേക്കും വിതരണ കേന്ദ്രങ്ങളിലേക്കും എത്തിക്കുന്നു. FSSAI പരിശോധനയും ഭൂജന കർമ്മ റിവാർഡുകളും.'
-                      : "A decentralized, geofenced food salvage network connecting Kerala's hotels, caterers, and wedding halls directly with citizens, youth clubs, and community receivers. Strictly guarded by 3-point sensory inspection and Bhojana Karma credits.",
+                      ? 'കേരളത്തിലെ ഹോട്ടലുകൾ, കാറ്ററർമാർ, കൺവെൻഷൻ സെന്ററുകൾ എന്നിവയിൽ നിന്നുള്ള അധിക ഭക്ഷണം തദ്ദേശീയ പൗരന്മാരിലേക്കും വിതരണ കേന്ദ്രങ്ങളിലേക്കും എത്തിക്കുന്നു. 30 സെക്കൻഡ് സർപ്ലസ് ലിസ്റ്റിംഗ്, 80G ടാക്സ് സർട്ടിഫിക്കറ്റ്, കിച്ചൺ ലോഡിംഗ് ബേയിലെ നേരിട്ടുള്ള സെൽഫ്-പിക്കപ്പ്.'
+                      : "Kerala's dedicated anti-waste protocol built for Hotels, Banquets, Caterers, and Restaurant Kitchen Leads. Prevent edible food from reaching landfills with 30-second surplus declaration, Section 80G tax deductions, and verified community self-pickup at your loading bay.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: isDesktop ? 16 : 14,
@@ -4439,7 +4566,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               const SizedBox(height: 32),
 
-              // Dual Action CTAs
+              // Dual Action CTAs (Donors Prioritized)
               Wrap(
                 spacing: 16,
                 runSpacing: 12,
@@ -4454,16 +4581,14 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       elevation: 4,
                       shadowColor: BhojanaColors.terracotta.withValues(alpha: 0.4),
                     ),
-                    icon: const Icon(Icons.radar, size: 20),
+                    icon: const Icon(Icons.add_circle, size: 20),
                     label: const Text(
-                      'Explore Live Surplus Radar',
+                      '👨‍🍳 Commercial Donors: Post Surplus (30s)',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                     onPressed: () {
-                      setState(() {
-                        _showWebsiteLanding = false;
-                        _activeNav = 0;
-                      });
+                      _switchRole('Donor');
+                      _openDonationForm(isEvent: false);
                     },
                   ),
                   OutlinedButton.icon(
@@ -4474,12 +4599,18 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    icon: const Icon(Icons.add_circle_outline, size: 20),
+                    icon: const Icon(Icons.radar, size: 20),
                     label: const Text(
-                      'Declare Food Surplus (30s)',
+                      '🤝 Community Receivers: Self-Pickup Radar',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                     ),
-                    onPressed: () => _openDonationForm(isEvent: false),
+                    onPressed: () {
+                      _switchRole('Community Receiver');
+                      setState(() {
+                        _showWebsiteLanding = false;
+                        _activeNav = 0;
+                      });
+                    },
                   ),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
@@ -4491,7 +4622,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     ),
                     icon: const Icon(Icons.emoji_events_outlined, size: 19, color: Color(0xFFD97706)),
                     label: const Text(
-                      'Karma Rewards Catalog',
+                      '🏆 Donor ESG & Karma Leaderboard',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     onPressed: () {
@@ -4864,16 +4995,16 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                       ),
                       _buildHowItWorksCard(
                         '02',
-                        'Geofenced 45m Lock',
-                        'Nearby citizens, youth clubs, and verified community receivers within 5km lock the batch. A strict 45-min transit timer starts.',
+                        'Direct Loading-Bay Self-Pickup',
+                        'Verified receivers and youth volunteers travel directly to the venue loading bay within 45 minutes. Strictly no doorstep delivery couriers.',
                         Icons.timer_outlined,
                         const Color(0xFF0284C7),
                         stepWidth,
                       ),
                       _buildHowItWorksCard(
                         '03',
-                        'Sensory Check & PIN',
-                        'On-site 3-point sensory inspection (smell, heat, texture) followed by dynamic 4-digit PIN exchange before physical handoff.',
+                        'Sensory Check & Handover PIN',
+                        'On-site 3-point sensory inspection (smell, heat, texture) followed by dynamic 4-digit PIN exchange before physical handoff into insulated vessels.',
                         Icons.verified_user,
                         BhojanaColors.elayilaGreen,
                         stepWidth,
@@ -4961,7 +5092,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
           child: Column(
             children: [
               Text(
-                'Built for Both Sides of Kerala’s Table',
+                'Prioritizing Commercial Donors • Direct Community Rescue',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: isDesktop ? 32 : 24,
@@ -4971,7 +5102,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
               ),
               const SizedBox(height: 10),
               const Text(
-                'Whether running a 5-star hotel kitchen or coordinating food for local residents, Bhojana protects and rewards you.',
+                'Bhojana is built for commercial food donors—eliminating kitchen disposal costs with 80G tax deductions and Good Samaritan immunity, while receivers perform direct loading-bay self-pickup.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
               ),
@@ -4984,19 +5115,19 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                     spacing: 24,
                     runSpacing: 24,
                     children: [
-                      // Donors Card
+                      // Donors Card (Priority Commercial Partner)
                       Container(
                         width: colWidth,
                         padding: const EdgeInsets.all(28),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: BhojanaColors.sand),
+                          border: Border.all(color: BhojanaColors.terracotta.withValues(alpha: 0.6), width: 1.8),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
+                              color: BhojanaColors.terracotta.withValues(alpha: 0.08),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
                             ),
                           ],
                         ),
@@ -5008,37 +5139,61 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: BhojanaColors.elayilaGreen.withValues(alpha: 0.12),
+                                    color: BhojanaColors.terracotta.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.restaurant, color: BhojanaColors.elayilaGreen, size: 22),
+                                  child: const Icon(Icons.restaurant, color: BhojanaColors.terracotta, size: 22),
                                 ),
                                 const SizedBox(width: 12),
-                                const Expanded(
-                                  child: Text(
-                                    'For Commercial Donors',
-                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: BhojanaColors.terracotta.withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: const Text(
+                                          '⭐ PRIORITY COMMERCIAL PARTNER TIER',
+                                          style: TextStyle(
+                                            color: BhojanaColors.terracotta,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      const Text(
+                                        'For Commercial Kitchen Donors',
+                                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: BhojanaColors.charcoal),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 20),
-                            _buildFeatureBullet('FSSAI Zero-Waste Green Seal for your dining establishment'),
-                            _buildFeatureBullet('Section 80G tax deductions with automated digital audit trails'),
-                            _buildFeatureBullet('Full legal protection under Kerala Good Samaritan food sharing rules'),
-                            _buildFeatureBullet('Zero disposal costs and dramatic reduction in organic kitchen waste'),
+                            _buildFeatureBullet('30-second rapid dispatch for bulk banquet, hotel or restaurant surplus'),
+                            _buildFeatureBullet('Section 80G digital tax deduction certificates with automated audit trail'),
+                            _buildFeatureBullet('Official FSSAI Zero-Waste Green Seal for your establishment'),
+                            _buildFeatureBullet('Full legal immunity under Kerala Good Samaritan food sharing regulations'),
+                            _buildFeatureBullet('Zero organic waste disposal tipping fees & corporate ESG rating boost'),
                             const SizedBox(height: 24),
                             SizedBox(
                               width: double.infinity,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: BhojanaColors.elayilaGreen),
-                                  foregroundColor: BhojanaColors.elayilaGreen,
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: BhojanaColors.terracotta,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  elevation: 2,
                                 ),
                                 icon: const Icon(Icons.add_business, size: 18),
-                                label: const Text('Launch Donor Portal (Kitchen Lead) ➔', style: TextStyle(fontWeight: FontWeight.bold)),
+                                label: const Text('👨‍🍳 Launch Donor Dispatch Terminal (Kitchen Lead) ➔', style: TextStyle(fontWeight: FontWeight.bold)),
                                 onPressed: () {
                                   _switchRole('Donor');
                                   setState(() {
@@ -5076,10 +5231,10 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: BhojanaColors.terracotta.withValues(alpha: 0.12),
+                                    color: BhojanaColors.elayilaGreen.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.groups, color: BhojanaColors.terracotta, size: 22),
+                                  child: const Icon(Icons.groups, color: BhojanaColors.elayilaGreen, size: 22),
                                 ),
                                 const SizedBox(width: 12),
                                 const Expanded(
@@ -5091,6 +5246,7 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                               ],
                             ),
                             const SizedBox(height: 20),
+                            _buildFeatureBullet('Direct self-pickup at loading bays (strictly no delivery drivers or doorstep delivery)'),
                             _buildFeatureBullet('Earn Bhojana Karma Credits for every verified food salvage run'),
                             _buildFeatureBullet('Redeem credits at partner bakeries, Milma booths & cafe network'),
                             _buildFeatureBullet('Geofenced radar alerts when hot meals become available within 5km'),
@@ -5098,16 +5254,15 @@ class _BhojanaDashboardScreenState extends State<BhojanaDashboardScreen> {
                             const SizedBox(height: 24),
                             SizedBox(
                               width: double.infinity,
-                              child: ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: BhojanaColors.terracotta,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: BhojanaColors.elayilaGreen),
+                                  foregroundColor: BhojanaColors.elayilaGreen,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                  elevation: 0,
                                 ),
                                 icon: const Icon(Icons.radar, size: 18),
-                                label: const Text('Launch Receiver Portal (Claim Batches) ➔', style: TextStyle(fontWeight: FontWeight.bold)),
+                                label: const Text('🤝 Launch Receiver Portal (Claim Batches) ➔', style: TextStyle(fontWeight: FontWeight.bold)),
                                 onPressed: () {
                                   _switchRole('Community Receiver');
                                   setState(() {
