@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/donation.dart';
 import '../services/donation_repository.dart';
 import '../theme/bhojana_theme.dart';
+import '../widgets/listing_image.dart';
+import '../widgets/portal_profile_row.dart';
+import '../widgets/portal_tab_chip.dart';
 
 class DonorPortal extends StatefulWidget {
   final VoidCallback onSwitchToReceiver;
@@ -141,6 +144,9 @@ class _DonorPortalState extends State<DonorPortal> {
   }
 
   PreferredSizeWidget _buildDonorAppBar(BuildContext context, bool isMalayalam, DonationRepository repo) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isCompact = screenWidth < 700;
+
     return AppBar(
       backgroundColor: BhojanaColors.darkSidebar,
       elevation: 0,
@@ -173,32 +179,34 @@ class _DonorPortalState extends State<DonorPortal> {
                         fontSize: 16,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: BhojanaColors.terracotta.withValues(alpha: 0.25),
-                          border: Border.all(color: BhojanaColors.terracotta),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          isMalayalam ? 'ദാതാവ് ടെർമിനൽ' : 'COMMERCIAL DONOR PORTAL',
-                          style: const TextStyle(
-                            color: BhojanaColors.terracotta,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
-                            letterSpacing: 0.8,
+                    if (!isCompact) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: BhojanaColors.terracotta.withValues(alpha: 0.25),
+                            border: Border.all(color: BhojanaColors.terracotta),
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                          overflow: TextOverflow.ellipsis,
+                          child: Text(
+                            isMalayalam ? 'ദാതാവ് ടെർമിനൽ' : 'COMMERCIAL DONOR PORTAL',
+                            style: const TextStyle(
+                              color: BhojanaColors.terracotta,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                              letterSpacing: 0.8,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                const Text(
-                  'Malabar Spice Convention Hotel • FSSAI #11321008000452',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                Text(
+                  isCompact ? 'FSSAI #11321008000452' : 'Malabar Spice Convention Hotel • FSSAI #11321008000452',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
@@ -208,92 +216,95 @@ class _DonorPortalState extends State<DonorPortal> {
         ],
       ),
       actions: [
-        // Staff Dropdown
-        PopupMenuButton<String>(
-          tooltip: 'Switch Kitchen Staff',
-          initialValue: _currentStaff,
-          onSelected: (val) {
-            setState(() => _currentStaff = val);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Active Staff Login: $val')),
-            );
-          },
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white10,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.white24),
+        // Staff Dropdown (Desktop/Tablet)
+        if (!isCompact)
+          PopupMenuButton<String>(
+            tooltip: 'Switch Kitchen Staff',
+            initialValue: _currentStaff,
+            onSelected: (val) {
+              setState(() => _currentStaff = val);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Active Staff Login: $val')),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white10,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.white24),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.person_pin, color: Colors.white70, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    _currentStaff.split(' ').first,
+                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                  const Icon(Icons.arrow_drop_down, color: Colors.white70, size: 16),
+                ],
+              ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.person_pin, color: Colors.white70, size: 16),
-                const SizedBox(width: 6),
-                Text(
-                  _currentStaff.split(' ').first,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-                const Icon(Icons.arrow_drop_down, color: Colors.white70, size: 16),
-              ],
-            ),
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'Chef Faizal Rahman (Kitchen Lead)',
+                child: Text('Chef Faizal Rahman (Kitchen Lead)'),
+              ),
+              const PopupMenuItem(
+                value: 'K. Sasi (Sous Chef)',
+                child: Text('K. Sasi (Sous Chef)'),
+              ),
+              const PopupMenuItem(
+                value: 'Ajith Nair (Loading Bay Dispatch)',
+                child: Text('Ajith Nair (Loading Bay Dispatch)'),
+              ),
+            ],
           ),
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'Chef Faizal Rahman (Kitchen Lead)',
-              child: Text('Chef Faizal Rahman (Kitchen Lead)'),
-            ),
-            const PopupMenuItem(
-              value: 'K. Sasi (Sous Chef)',
-              child: Text('K. Sasi (Sous Chef)'),
-            ),
-            const PopupMenuItem(
-              value: 'Ajith Nair (Loading Bay Dispatch)',
-              child: Text('Ajith Nair (Loading Bay Dispatch)'),
-            ),
-          ],
-        ),
 
         // Language Toggle
         IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           icon: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: BoxDecoration(
               color: Colors.white12,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              isMalayalam ? 'EN' : 'മലയാളം',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+              isMalayalam ? 'EN' : 'മല',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
             ),
           ),
           tooltip: isMalayalam ? 'Switch to English' : 'മലയാളത്തിലേക്ക് മാറ്റുക',
           onPressed: () => repo.toggleLanguage(),
         ),
 
-        // Switch to Receiver Portal
+        // Switch to Receiver Portal (Direct & Compact on mobile)
         TextButton.icon(
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: BhojanaColors.elayilaGreen,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 12, vertical: 6),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          icon: const Icon(Icons.groups, size: 16),
+          icon: const Icon(Icons.groups, size: 15),
           label: Text(
-            isMalayalam ? 'സ്വീകർത്താവ് പോർട്ടൽ' : 'Receiver Portal',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            isCompact ? 'Receiver' : (isMalayalam ? 'സ്വീകർത്താവ് പോർട്ടൽ' : 'Receiver Portal'),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
           onPressed: widget.onSwitchToReceiver,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 4),
         IconButton(
-          icon: const Icon(Icons.home, color: Colors.white70),
+          icon: const Icon(Icons.home, color: Colors.white70, size: 20),
           tooltip: 'Website Landing Page',
           onPressed: widget.onOpenWebsite,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 4),
       ],
     );
   }
@@ -455,17 +466,12 @@ class _DonorPortalState extends State<DonorPortal> {
   }
 
   Widget _buildMobileTabChip(int index, String label, IconData icon) {
-    final isSelected = _selectedTab == index;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: ChoiceChip(
-        avatar: Icon(icon, size: 14, color: isSelected ? Colors.white : Colors.white70),
-        label: Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontSize: 12)),
-        selected: isSelected,
-        selectedColor: BhojanaColors.terracotta,
-        backgroundColor: Colors.white12,
-        onSelected: (_) => setState(() => _selectedTab = index),
-      ),
+    return PortalTabChip(
+      selected: _selectedTab == index,
+      label: label,
+      icon: icon,
+      selectedColor: BhojanaColors.terracotta,
+      onTap: () => setState(() => _selectedTab = index),
     );
   }
 
@@ -707,20 +713,6 @@ class _DonorPortalState extends State<DonorPortal> {
     );
   }
 
-  String _getListingImageUrl(DonationListing item) {
-    if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
-      return item.imageUrl!;
-    }
-    if (item.dietaryType == DietaryType.nonVeg) {
-      return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
-    } else if (item.dietaryType == DietaryType.bakeryDry) {
-      return 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80';
-    } else if (item.dietaryType == DietaryType.rawProduce) {
-      return 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&auto=format&fit=crop&q=80';
-    }
-    return 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80';
-  }
-
   String _getCategoryDefaultImageUrl(String category, DietaryType diet) {
     if (diet == DietaryType.nonVeg) {
       return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
@@ -775,7 +767,7 @@ class _DonorPortalState extends State<DonorPortal> {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.network(
-              _getListingImageUrl(item),
+              listingImageUrl(item),
               width: 72,
               height: 72,
               fit: BoxFit.cover,
@@ -1376,7 +1368,7 @@ class _DonorPortalState extends State<DonorPortal> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
-                        _getListingImageUrl(item),
+                        listingImageUrl(item),
                         width: 72,
                         height: 72,
                         fit: BoxFit.cover,
@@ -2028,13 +2020,13 @@ class _DonorPortalState extends State<DonorPortal> {
               ),
               const Divider(height: 32),
 
-              _buildProfileRow('FSSAI Central Licence', '11321008000452 (Valid until Nov 2027)'),
-              _buildProfileRow('Kitchen Category', 'Hotel & Banquet Facility (Capacity > 1000 meals/day)'),
-              _buildProfileRow('Kitchen Address', 'Civil Station Road, near InfoPark Phase 1, Kakkanad, Kochi, India 682030'),
-              _buildProfileRow('Loading Bay Instructions', 'Rear Gate #2 - Direct Cargo Ramp to Commercial Kitchen Service Deck'),
-              _buildProfileRow('Executive Chef / Lead', 'Chef Faizal Rahman (+91 98470 12345)'),
-              _buildProfileRow('Safety Lead', 'Rajan Pillai (Hygiene Officer #HY-992)'),
-              _buildProfileRow('Multi-Staff Logins', '3 active terminal seats (Lead Chef, Sous Chef, Dispatch)'),
+              PortalProfileRow('FSSAI Central Licence', '11321008000452 (Valid until Nov 2027)'),
+              PortalProfileRow('Kitchen Category', 'Hotel & Banquet Facility (Capacity > 1000 meals/day)'),
+              PortalProfileRow('Kitchen Address', 'Civil Station Road, near InfoPark Phase 1, Kakkanad, Kochi, India 682030'),
+              PortalProfileRow('Loading Bay Instructions', 'Rear Gate #2 - Direct Cargo Ramp to Commercial Kitchen Service Deck'),
+              PortalProfileRow('Executive Chef / Lead', 'Chef Faizal Rahman (+91 98470 12345)'),
+              PortalProfileRow('Safety Lead', 'Rajan Pillai (Hygiene Officer #HY-992)'),
+              PortalProfileRow('Multi-Staff Logins', '3 active terminal seats (Lead Chef, Sous Chef, Dispatch)'),
 
               const SizedBox(height: 24),
               ElevatedButton.icon(
@@ -2059,23 +2051,6 @@ class _DonorPortalState extends State<DonorPortal> {
     );
   }
 
-  Widget _buildProfileRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 200,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54)),
-          ),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 13, color: BhojanaColors.charcoal, fontWeight: FontWeight.w500)),
-          ),
-        ],
-      ),
-    );
-  }
 
   // =========================================================
   // MODULE 7: FSSAI SAFETY & LEGAL IMMUNITY

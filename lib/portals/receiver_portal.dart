@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/donation.dart';
 import '../services/donation_repository.dart';
 import '../theme/bhojana_theme.dart';
+import '../widgets/listing_image.dart';
+import '../widgets/portal_profile_row.dart';
+import '../widgets/portal_tab_chip.dart';
 
 class ReceiverPortal extends StatefulWidget {
   final VoidCallback onSwitchToDonor;
@@ -126,6 +129,9 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
   }
 
   PreferredSizeWidget _buildReceiverAppBar(BuildContext context, bool isMalayalam, DonationRepository repo) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isCompact = screenWidth < 700;
+
     return AppBar(
       backgroundColor: BhojanaColors.elayilaGreen,
       elevation: 0,
@@ -158,30 +164,32 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
                         fontSize: 16,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          isMalayalam ? 'സ്വീകർത്താവ് പോർട്ടൽ' : 'COMMUNITY RECEIVER PORTAL',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
-                            letterSpacing: 0.8,
+                    if (!isCompact) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white24,
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                          overflow: TextOverflow.ellipsis,
+                          child: Text(
+                            isMalayalam ? 'സ്വീകർത്താവ് പോർട്ടൽ' : 'COMMUNITY RECEIVER PORTAL',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                              letterSpacing: 0.8,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
                 Text(
-                  '$_receiverName • $_verificationRoute',
+                  isCompact ? _receiverName : '$_receiverName • $_verificationRoute',
                   style: const TextStyle(color: Colors.white70, fontSize: 11),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
@@ -197,19 +205,19 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
           valueListenable: repo.karmaNotifier,
           builder: (context, karma, _) {
             return Container(
-              margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: Colors.amber.shade700,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.stars, color: Colors.white, size: 16),
-                  const SizedBox(width: 6),
+                  const Icon(Icons.stars, color: Colors.white, size: 14),
+                  const SizedBox(width: 4),
                   Text(
-                    '$karma Karma',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    isCompact ? '$karma' : '$karma Karma',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.5),
                   ),
                 ],
               ),
@@ -219,43 +227,45 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
 
         // Language Toggle
         IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           icon: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: BoxDecoration(
               color: Colors.white24,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              isMalayalam ? 'EN' : 'മലയാളം',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+              isMalayalam ? 'EN' : 'മല',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
             ),
           ),
           tooltip: isMalayalam ? 'Switch to English' : 'മലയാളത്തിലേക്ക് മാറ്റുക',
           onPressed: () => repo.toggleLanguage(),
         ),
 
-        // Switch to Donor Portal
+        // Switch to Donor Portal (Direct & Compact on mobile)
         TextButton.icon(
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: BhojanaColors.terracotta,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 12, vertical: 6),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          icon: const Icon(Icons.restaurant, size: 16),
+          icon: const Icon(Icons.restaurant, size: 15),
           label: Text(
-            isMalayalam ? 'ദാതാവ് പോർട്ടൽ' : 'Donor Portal',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            isCompact ? 'Donor' : (isMalayalam ? 'ദാതാവ് പോർട്ടൽ' : 'Donor Portal'),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
           onPressed: widget.onSwitchToDonor,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 4),
         IconButton(
-          icon: const Icon(Icons.home, color: Colors.white70),
+          icon: const Icon(Icons.home, color: Colors.white70, size: 20),
           tooltip: 'Website Landing Page',
           onPressed: widget.onOpenWebsite,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 4),
       ],
     );
   }
@@ -411,17 +421,12 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
   }
 
   Widget _buildMobileTabChip(int index, String label, IconData icon) {
-    final isSelected = _selectedTab == index;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: ChoiceChip(
-        avatar: Icon(icon, size: 14, color: isSelected ? Colors.white : Colors.white70),
-        label: Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontSize: 12)),
-        selected: isSelected,
-        selectedColor: BhojanaColors.elayilaGreen,
-        backgroundColor: Colors.white12,
-        onSelected: (_) => setState(() => _selectedTab = index),
-      ),
+    return PortalTabChip(
+      selected: _selectedTab == index,
+      label: label,
+      icon: icon,
+      selectedColor: BhojanaColors.elayilaGreen,
+      onTap: () => setState(() => _selectedTab = index),
     );
   }
 
@@ -688,22 +693,8 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
     );
   }
 
-  String _getListingImageUrl(DonationListing item) {
-    if (item.imageUrl != null && item.imageUrl!.isNotEmpty) {
-      return item.imageUrl!;
-    }
-    if (item.dietaryType == DietaryType.nonVeg) {
-      return 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80';
-    } else if (item.dietaryType == DietaryType.bakeryDry) {
-      return 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80';
-    } else if (item.dietaryType == DietaryType.rawProduce) {
-      return 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=800&auto=format&fit=crop&q=80';
-    }
-    return 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=800&auto=format&fit=crop&q=80';
-  }
-
   Widget _buildCardImageBanner(DonationListing item) {
-    final imageUrl = _getListingImageUrl(item);
+    final imageUrl = listingImageUrl(item);
     final bool isVeg = item.dietaryType == DietaryType.veg;
 
     return ClipRRect(
@@ -1378,7 +1369,7 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
-                        _getListingImageUrl(item),
+                        listingImageUrl(item),
                         width: 72,
                         height: 72,
                         fit: BoxFit.cover,
@@ -1812,13 +1803,13 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
               ),
               const Divider(height: 32),
 
-              _buildProfileRow('Verification Channel', _verificationRoute),
-              _buildProfileRow('NGO Darpan / Ward ID', _darpanId),
-              _buildProfileRow('Portion Capacity Limit', 'Up to $_maxPortionCapacity meals per collection batch'),
-              _buildProfileRow('Storage & Cold-Chain', 'Stainless steel drums & insulated thermal carrying boxes'),
-              _buildProfileRow('Transport Vehicle Mode', _transportMode),
-              _buildProfileRow('Operational Ward Area', 'Kakkanad, Edappally, Thrikkakara (Wards 12-22)'),
-              _buildProfileRow('Contact Phone', _contactPhone),
+              PortalProfileRow('Verification Channel', _verificationRoute),
+              PortalProfileRow('NGO Darpan / Ward ID', _darpanId),
+              PortalProfileRow('Portion Capacity Limit', 'Up to $_maxPortionCapacity meals per collection batch'),
+              PortalProfileRow('Storage & Cold-Chain', 'Stainless steel drums & insulated thermal carrying boxes'),
+              PortalProfileRow('Transport Vehicle Mode', _transportMode),
+              PortalProfileRow('Operational Ward Area', 'Kakkanad, Edappally, Thrikkakara (Wards 12-22)'),
+              PortalProfileRow('Contact Phone', _contactPhone),
 
               const SizedBox(height: 24),
               ElevatedButton.icon(
@@ -1843,23 +1834,6 @@ class _ReceiverPortalState extends State<ReceiverPortal> {
     );
   }
 
-  Widget _buildProfileRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 200,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54)),
-          ),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 13, color: BhojanaColors.charcoal, fontWeight: FontWeight.w500)),
-          ),
-        ],
-      ),
-    );
-  }
 
   // =========================================================
   // MODULE 5: KARMA REWARDS & MILMA BOOTH CATALOG
